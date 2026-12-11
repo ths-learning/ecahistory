@@ -229,6 +229,61 @@
       height: 380px;
       width: 100%;
     }
+    .rank-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: -4px 0 8px 0;
+    }
+    .club-trend-bar {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .club-trend-bar.show { display: flex; }
+    .club-trend-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .club-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .club-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .club-chip-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .club-chip button {
+      border: none;
+      background: none;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 0.9rem;
+      line-height: 1;
+    }
+    .club-chip button:hover { color: var(--neg); }
     .table-controls {
       display: flex;
       flex-wrap: wrap;
@@ -403,7 +458,21 @@
 
       <div class="card col-6">
         <div class="card-header">
-          <h2 class="card-title">熱門活動排行（Top 15）</h2>
+          <h2 class="card-title" id="rankCardTitle">熱門活動排行（Top 15）</h2>
+          <div class="metric-toggle" id="rankModeToggle">
+            <button class="metric-btn active" data-mode="bar">累計排行</button>
+            <button class="metric-btn" data-mode="line">歷年折線比較</button>
+          </div>
+        </div>
+        <div class="rank-hint" id="rankHint">點擊任一活動長條，即可切換查看該活動歷年折線變化</div>
+        <div class="club-trend-bar" id="clubTrendBar">
+          <div class="club-trend-controls">
+            <select id="addClubSelect" class="select-input" style="flex:1;min-width:180px;">
+              <option value="">＋ 選擇要加入比較的活動...</option>
+            </select>
+            <button id="clearClubTrendBtn" class="reset-btn" style="margin-left:0;padding:5px 10px;font-size:0.8rem;">重設（預設 Top 5）</button>
+          </div>
+          <div class="club-chips" id="clubChips"></div>
         </div>
         <div class="chart-box-tall"><canvas id="topClubChart"></canvas></div>
       </div>
@@ -452,6 +521,10 @@
       "宗教": "#dc2626"
     };
     const GRADE_COLORS = ["#1e3a8a", "#2563eb", "#0ea5e9", "#10b981", "#f59e0b", "#ef4444"];
+    const CLUB_LINE_COLORS = [
+      "#1f4e78", "#e11d48", "#0d9488", "#d97706", "#7c3aed",
+      "#2563eb", "#16a34a", "#db2777", "#ea580c", "#4f46e5"
+    ];
     const TREND_BADGE = {
       "持續成長": ["b-grow", "▲ 持續成長"],
       "近年新設／復辦": ["b-new", "★ 近年新設／復辦"],
@@ -465,9 +538,11 @@
     const state = {
       metric: "records", // "records" | "unique"
       trendMode: "total", // "total" | "grade" | "category"
+      rankMode: "bar", // "bar" | "line"
       selectedYears: new Set(), // empty = all
       selectedGrades: new Set(), // empty = all
       selectedCats: new Set(), // empty = all
+      selectedTrendClubs: new Set(), // club indices for line comparison
       search: "",
       trendTag: "ALL",
       sortKey: "total",
@@ -513,10 +588,32 @@
         });
       });
 
+      // Rank mode toggle
+      document.querySelectorAll("#rankModeToggle .metric-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          setRankMode(btn.dataset.mode);
+          renderCharts();
+        });
+      });
+
+      document.getElementById("addClubSelect").addEventListener("change", e => {
+        if (e.target.value !== "") {
+          state.selectedTrendClubs.add(Number(e.target.value));
+          e.target.value = "";
+          renderCharts();
+        }
+      });
+
+      document.getElementById("clearClubTrendBtn").addEventListener("click", () => {
+        state.selectedTrendClubs.clear();
+        renderCharts();
+      });
+
       document.getElementById("resetBtn").addEventListener("click", () => {
         state.selectedYears.clear();
         state.selectedGrades.clear();
         state.selectedCats.clear();
+        state.selectedTrendClubs.clear();
         state.search = "";
         state.trendTag = "ALL";
         document.getElementById("clubSearch").value = "";
@@ -634,6 +731,21 @@
         if (p.dataset.all) p.classList.toggle("active", state.selectedCats.size === 0);
         else p.classList.toggle("active", state.selectedCats.has(Number(p.dataset.idx)));
       });
+    }
+
+    function setRankMode(mode) {
+      state.rankMode = mode;
+      document.querySelectorAll("#rankModeToggle .metric-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.mode === mode);
+      });
+    }
+
+    function isGradePresetOrAll() {
+      const s = state.selectedGrades;
+      if (s.size === 0) return true;
+      if (s.size === 3 && [0, 1, 2].every(x => s.has(x))) return true;
+      if (s.size === 3 && [3, 4, 5].every(x => s.has(x))) return true;
+      return false;
     }
 
     function getActiveIndices(set, totalLen) {
@@ -784,18 +896,32 @@
       let datasets1 = [];
       let stacked1 = false;
       if (state.trendMode === "total") {
-        const series = c.yIdxList.map(i => isRec ? c.yrRec[i] : c.yrUnique[i]);
-        datasets1 = [{
-          label: isRec ? "參與人次" : "不重複人數",
-          data: series,
-          borderColor: "#1f4e78",
-          backgroundColor: "rgba(31, 78, 120, 0.14)",
-          fill: true,
-          tension: 0.25,
-          pointRadius: 5,
-          pointHoverRadius: 7,
-          borderWidth: 3
-        }];
+        if (isGradePresetOrAll()) {
+          const series = c.yIdxList.map(i => isRec ? c.yrRec[i] : c.yrUnique[i]);
+          datasets1 = [{
+            label: isRec ? "參與人次" : "不重複人數",
+            data: series,
+            borderColor: "#1f4e78",
+            backgroundColor: "rgba(31, 78, 120, 0.14)",
+            fill: true,
+            tension: 0.25,
+            pointRadius: 5,
+            pointHoverRadius: 7,
+            borderWidth: 3
+          }];
+        } else {
+          datasets1 = c.gIdxList.map(gIdx => ({
+            label: `${DATA.grades[gIdx]} (${isRec ? "人次" : "人數"})`,
+            data: c.yIdxList.map(yIdx => isRec ? c.yrGradeRec[gIdx][yIdx] : c.yrGradeUnique[gIdx][yIdx]),
+            borderColor: GRADE_COLORS[gIdx],
+            backgroundColor: GRADE_COLORS[gIdx],
+            fill: false,
+            tension: 0.25,
+            pointRadius: 5,
+            pointHoverRadius: 7,
+            borderWidth: 2.5
+          }));
+        }
       } else if (state.trendMode === "grade") {
         stacked1 = true;
         datasets1 = c.gIdxList.map(gIdx => ({
@@ -871,33 +997,122 @@
         }
       });
 
-      // 4. Top 15 Clubs
+      // 4. Top 15 Clubs / Club Multi-Year Trend Line Chart
       destroyChart("top");
-      const clubItems = DATA.clubs.map((cl, idx) => ({
+      const allRankedClubs = DATA.clubs.map((cl, idx) => ({
+        idx,
         name: cl.name,
         cat: DATA.categories[cl.catIdx],
         val: isRec ? c.clubTotalRec[idx] : c.clubTotalUnique[idx]
-      })).filter(x => x.val > 0).sort((a, b) => b.val - a.val).slice(0, 15);
+      })).filter(x => x.val > 0).sort((a, b) => b.val - a.val);
+      const clubItems = allRankedClubs.slice(0, 15);
 
-      charts.top = new Chart(document.getElementById("topClubChart"), {
-        type: "bar",
-        data: {
-          labels: clubItems.map(x => `${x.name} [${x.cat}]`),
-          datasets: [{
-            label: isRec ? "累計人次" : "不重複人數",
-            data: clubItems.map(x => x.val),
-            backgroundColor: clubItems.map(x => CAT_COLORS[x.cat]),
-            borderRadius: 5
-          }]
-        },
-        options: {
-          indexAxis: "y",
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: { x: { beginAtZero: true } }
-        }
-      });
+      const trendBar = document.getElementById("clubTrendBar");
+      const rankHint = document.getElementById("rankHint");
+      const rankTitle = document.getElementById("rankCardTitle");
+
+      // Populate club dropdown
+      const addSel = document.getElementById("addClubSelect");
+      addSel.innerHTML = '<option value="">＋ 選擇要加入比較的活動...</option>' +
+        allRankedClubs.map(x => `<option value="${x.idx}">${x.name} [${x.cat}] (${x.val})</option>`).join("");
+
+      if (state.rankMode === "bar") {
+        rankTitle.textContent = "熱門活動排行（Top 15）";
+        trendBar.classList.remove("show");
+        rankHint.textContent = "點擊任一活動長條，即可切換查看該活動歷年折線變化";
+
+        charts.top = new Chart(document.getElementById("topClubChart"), {
+          type: "bar",
+          data: {
+            labels: clubItems.map(x => `${x.name} [${x.cat}]`),
+            datasets: [{
+              label: isRec ? "累計人次" : "不重複人數",
+              data: clubItems.map(x => x.val),
+              backgroundColor: clubItems.map(x => CAT_COLORS[x.cat]),
+              borderRadius: 5
+            }]
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            onClick: (_evt, elements) => {
+              if (elements.length > 0) {
+                const picked = clubItems[elements[0].index];
+                if (picked) {
+                  state.selectedTrendClubs.add(picked.idx);
+                  setRankMode("line");
+                  renderCharts();
+                }
+              }
+            },
+            onHover: (evt, elements) => {
+              evt.native.target.style.cursor = elements.length > 0 ? "pointer" : "default";
+            },
+            plugins: { legend: { display: false } },
+            scales: { x: { beginAtZero: true } }
+          }
+        });
+      } else {
+        rankTitle.textContent = "活動歷年變化比較（折線圖）";
+        trendBar.classList.add("show");
+        const activeClubIndices = state.selectedTrendClubs.size > 0
+          ? Array.from(state.selectedTrendClubs)
+          : clubItems.slice(0, 5).map(x => x.idx);
+
+        const isDefaultTop5 = state.selectedTrendClubs.size === 0;
+        rankHint.textContent = isDefaultTop5
+          ? "目前預設顯示 Top 5 活動；可使用上方選單加入或移除任意活動"
+          : `已選擇 ${activeClubIndices.length} 項活動進行歷年折線對照`;
+
+        const chipsWrap = document.getElementById("clubChips");
+        chipsWrap.innerHTML = "";
+        activeClubIndices.forEach((clubIdx, k) => {
+          const cl = DATA.clubs[clubIdx];
+          if (!cl) return;
+          const color = CLUB_LINE_COLORS[k % CLUB_LINE_COLORS.length];
+          const chip = document.createElement("span");
+          chip.className = "club-chip";
+          chip.innerHTML = `<span class="club-chip-dot" style="background:${color}"></span>${cl.name}${isDefaultTop5 ? "" : ` <button title="移除" data-idx="${clubIdx}">×</button>`}`;
+          if (!isDefaultTop5) {
+            chip.querySelector("button").addEventListener("click", () => {
+              state.selectedTrendClubs.delete(clubIdx);
+              renderCharts();
+            });
+          }
+          chipsWrap.appendChild(chip);
+        });
+
+        const lineDatasets = activeClubIndices.map((clubIdx, k) => {
+          const cl = DATA.clubs[clubIdx];
+          const color = CLUB_LINE_COLORS[k % CLUB_LINE_COLORS.length];
+          return {
+            label: cl.name,
+            data: c.yIdxList.map(yIdx => isRec ? c.clubRec[clubIdx][yIdx] : c.clubUnique[clubIdx][yIdx]),
+            borderColor: color,
+            backgroundColor: color,
+            fill: false,
+            tension: 0.25,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            borderWidth: 2.5
+          };
+        });
+
+        charts.top = new Chart(document.getElementById("topClubChart"), {
+          type: "line",
+          data: { labels: yLabels, datasets: lineDatasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: "bottom" },
+              tooltip: { mode: "index", intersect: false }
+            },
+            scales: { y: { beginAtZero: true } }
+          }
+        });
+      }
     }
 
     function renderTable() {
