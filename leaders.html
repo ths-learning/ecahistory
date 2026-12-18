@@ -344,24 +344,14 @@
         <div class="chart-box-tall"><canvas id="orgGradeChart"></canvas></div>
       </div>
 
-      <div class="card col-6">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">崗位層級（Tier 1 / Tier 2 / Tier 3）人數及職位分布</h2>
-            <div class="card-subtitle">比較各層級職位總數、不重複人數及按「最高層級」歸類人數</div>
-          </div>
-        </div>
-        <div class="chart-box"><canvas id="tierBarChart"></canvas></div>
-      </div>
-
-      <div class="card col-6">
+      <div class="card col-12">
         <div class="card-header">
           <div>
             <h2 class="card-title">重複擔任（兼任 ≥2 項職位）層級組合分布</h2>
             <div class="card-subtitle" id="tierOverlapSub">統計跨層級與同層級兼任多職學生人數（不含個人資料）</div>
           </div>
         </div>
-        <div class="table-wrap" style="max-height:330px;">
+        <div class="table-wrap" style="max-height:360px;">
           <table>
             <thead>
               <tr>
@@ -846,26 +836,6 @@
           maintainAspectRatio: false,
           plugins: { legend: { position: "top" }, tooltip: { mode: "index", intersect: false } },
           scales: { x: { stacked: true, beginAtZero: true }, y: { stacked: true } }
-        }
-      });
-
-      // 5. Tier 1/2/3 Bar Chart
-      destroyChart("tierBar");
-      charts.tierBar = new Chart(document.getElementById("tierBarChart"), {
-        type: "bar",
-        data: {
-          labels: ["Tier 1 (最高核心領袖)", "Tier 2 (團隊／學會領袖長)", "Tier 3 (一般領袖生／幹事)"],
-          datasets: [
-            { label: "職位總數", data: [c.tierPos[1], c.tierPos[2], c.tierPos[3]], backgroundColor: "#1d4ed8", borderRadius: 5 },
-            { label: "該層級不重複人數", data: [c.tierUnique[1], c.tierUnique[2], c.tierUnique[3]], backgroundColor: "#0f766e", borderRadius: 5 },
-            { label: "按最高層級歸類人數", data: [c.highestTier[1], c.highestTier[2], c.highestTier[3]], backgroundColor: "#f59e0b", borderRadius: 5 }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { position: "top" }, tooltip: { mode: "index", intersect: false } },
-          scales: { y: { beginAtZero: true } }
         }
       });
 
