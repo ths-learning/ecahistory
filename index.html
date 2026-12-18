@@ -38,11 +38,36 @@
       max-width: 1440px;
       margin: 0 auto;
       display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .header-top {
+      display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
     }
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .nav-tab {
+      text-decoration: none;
+      color: #dbeafe;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+    .nav-tab:hover { background: rgba(255, 255, 255, 0.22); color: #fff; }
+    .nav-tab.active { background: #fff; color: var(--primary-dark); border-color: #fff; }
     .title-wrap { display: flex; flex-direction: column; gap: 4px; }
     .year-chip {
       display: inline-flex;
@@ -300,12 +325,18 @@
 <body>
   <header class="header">
     <div class="header-inner">
-      <div class="title-wrap">
-        <span class="year-chip">主基準學年：2026–2027 年度</span>
-        <h1>2026-2027 課外活動年度數據與跨年對比儀表板</h1>
-        <p>以 26-27 最新學年為核心基準，支援同時選擇多個過往學年或歷年平均進行多維橫向對比</p>
+      <div class="header-top">
+        <div class="title-wrap">
+          <span class="year-chip">主基準學年：2026–2027 年度</span>
+          <h1>2026-2027 課外活動年度數據與跨年對比儀表板</h1>
+          <p>以 26-27 最新學年為核心基準，支援同時選擇多個過往學年或歷年平均進行多維橫向對比</p>
+        </div>
+        <div class="privacy-badge">✔ 已去識別化處理（不含任何學生姓名或帳號）</div>
       </div>
-      <div class="privacy-badge">✔ 已去識別化處理（不含任何學生姓名或帳號）</div>
+      <nav class="nav-tabs">
+        <a class="nav-tab active" href="./index.html">📊 恆常課外活動跨年對比 (19-20 至 26-27)</a>
+        <a class="nav-tab" href="./leaders.html">🏅 26-27 領袖訓練與全校參與整合統計</a>
+      </nav>
     </div>
   </header>
 
