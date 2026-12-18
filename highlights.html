@@ -469,26 +469,31 @@
     </div>
   </section>
 
-  <!-- SECTION 4: RISERS & FALLERS -->
+  <!-- SECTION 4: RISERS, FALLERS & TOP 10 -->
   <section class="story-section" id="sec-movers">
     <div class="section-inner">
       <div class="reveal">
-        <span class="chapter-tag">03 · 焦點活動升跌（26-27 對照 25-26）</span>
-        <h2 class="sec-title">新設及增長顯著項目 vs 減少及停辦項目</h2>
+        <span class="chapter-tag">03 · 焦點活動表現（26-27 對照 25-26）</span>
+        <h2 class="sec-title">增長項目、減少項目及本年度最受歡迎活動 Top 10</h2>
         <p class="sec-desc">
-          列出 26-27 較去年人數升幅最大與減幅最明顯的各 8 個項目，清楚反映校內活動的新舊交替。
+          聚焦兩屆皆有開辦的活動升跌幅度（不計新設及停辦項目），並並列本年度人數最多的十大熱門活動。
         </p>
       </div>
 
-      <div class="grid-2">
+      <div class="grid-3">
         <div class="glass-card reveal delay-1" style="border-top:3px solid var(--emerald);">
-          <h3 style="margin:0 0 16px;color:var(--emerald);font-size:1.1rem;">▲ 升幅最大及新設／復辦項目（Top 8）</h3>
+          <h3 style="margin:0 0 16px;color:var(--emerald);font-size:1.05rem;">▲ 增長項目（較 25-26）</h3>
           <div class="bar-list" id="risersList"></div>
         </div>
 
         <div class="glass-card reveal delay-2" style="border-top:3px solid var(--rose);">
-          <h3 style="margin:0 0 16px;color:var(--rose);font-size:1.1rem;">▼ 人數減少或停辦項目（Top 8）</h3>
+          <h3 style="margin:0 0 16px;color:var(--rose);font-size:1.05rem;">▼ 減少項目（較 25-26）</h3>
           <div class="bar-list" id="fallersList"></div>
+        </div>
+
+        <div class="glass-card reveal delay-3" style="border-top:3px solid var(--amber);">
+          <h3 style="margin:0 0 16px;color:var(--amber);font-size:1.05rem;">🏆 本年度最受歡迎活動 Top 10</h3>
+          <div class="bar-list" id="top10List"></div>
         </div>
       </div>
     </div>
@@ -714,24 +719,6 @@
   },
   "risers_vs_2526": [
     {
-      "name": "越野跑隊",
-      "cat": "體育",
-      "v26": 25,
-      "v25": 0,
-      "vAvg": 0.0,
-      "diff25": 25,
-      "diffAvg": 25.0
-    },
-    {
-      "name": "AI影片創作課程",
-      "cat": "智能",
-      "v26": 18,
-      "v25": 0,
-      "vAvg": 0.0,
-      "diff25": 18,
-      "diffAvg": 18.0
-    },
-    {
       "name": "公益少年團",
       "cat": "服務",
       "v26": 40,
@@ -739,15 +726,6 @@
       "vAvg": 23.8,
       "diff25": 16,
       "diffAvg": 16.2
-    },
-    {
-      "name": "陶藝班",
-      "cat": "藝術",
-      "v26": 15,
-      "v25": 0,
-      "vAvg": 3.8,
-      "diff25": 15,
-      "diffAvg": 11.2
     },
     {
       "name": "英語話劇團",
@@ -768,6 +746,15 @@
       "diffAvg": -1.8
     },
     {
+      "name": "學生團契",
+      "cat": "宗教",
+      "v26": 34,
+      "v25": 29,
+      "vAvg": 7.3,
+      "diff25": 5,
+      "diffAvg": 26.7
+    },
+    {
       "name": "運動攀登隊",
       "cat": "體育",
       "v26": 14,
@@ -777,60 +764,116 @@
       "diffAvg": 7.3
     },
     {
-      "name": "學生團契",
-      "cat": "宗教",
-      "v26": 34,
-      "v25": 29,
-      "vAvg": 7.3,
-      "diff25": 5,
-      "diffAvg": 26.7
+      "name": "爵士舞班",
+      "cat": "藝術",
+      "v26": 16,
+      "v25": 13,
+      "vAvg": 14.7,
+      "diff25": 3,
+      "diffAvg": 1.3
+    },
+    {
+      "name": "女子排球隊",
+      "cat": "體育",
+      "v26": 25,
+      "v25": 23,
+      "vAvg": 23.7,
+      "diff25": 2,
+      "diffAvg": 1.3
+    },
+    {
+      "name": "藝文社",
+      "cat": "智能",
+      "v26": 5,
+      "v25": 3,
+      "vAvg": 5.2,
+      "diff25": 2,
+      "diffAvg": -0.2
     }
   ],
   "fallers_vs_2526": [
     {
-      "name": "75周年音樂劇團",
+      "name": "合唱團",
+      "cat": "音樂",
+      "v26": 39,
+      "v25": 48,
+      "vAvg": 32.3,
+      "diff25": -9,
+      "diffAvg": 6.7
+    },
+    {
+      "name": "攝影隊",
       "cat": "藝術",
-      "v26": 0,
-      "v25": 32,
-      "vAvg": 5.3,
-      "diff25": -32,
-      "diffAvg": -5.3
+      "v26": 2,
+      "v25": 8,
+      "vAvg": 3.0,
+      "diff25": -6,
+      "diffAvg": -1.0
     },
     {
-      "name": "慕德創客隊",
+      "name": "法語班",
       "cat": "智能",
-      "v26": 0,
-      "v25": 17,
-      "vAvg": 25.0,
-      "diff25": -17,
-      "diffAvg": -25.0
+      "v26": 4,
+      "v25": 9,
+      "vAvg": 1.5,
+      "diff25": -5,
+      "diffAvg": 2.5
     },
     {
-      "name": "紅十字會青年團",
+      "name": "校園電視台",
+      "cat": "智能",
+      "v26": 11,
+      "v25": 16,
+      "vAvg": 16.5,
+      "diff25": -5,
+      "diffAvg": -5.5
+    },
+    {
+      "name": "男子排球隊",
+      "cat": "體育",
+      "v26": 17,
+      "v25": 22,
+      "vAvg": 14.3,
+      "diff25": -5,
+      "diffAvg": 2.7
+    },
+    {
+      "name": "慕德流行音樂團",
+      "cat": "音樂",
+      "v26": 25,
+      "v25": 28,
+      "vAvg": 6.5,
+      "diff25": -3,
+      "diffAvg": 18.5
+    },
+    {
+      "name": "羽毛球隊",
+      "cat": "體育",
+      "v26": 17,
+      "v25": 19,
+      "vAvg": 19.7,
+      "diff25": -2,
+      "diffAvg": -2.7
+    },
+    {
+      "name": "足球隊",
+      "cat": "體育",
+      "v26": 25,
+      "v25": 27,
+      "vAvg": 4.5,
+      "diff25": -2,
+      "diffAvg": 20.5
+    }
+  ],
+  "top10_2627": [
+    {
+      "name": "公益少年團",
       "cat": "服務",
-      "v26": 0,
-      "v25": 17,
-      "vAvg": 25.3,
-      "diff25": -17,
-      "diffAvg": -25.3
-    },
-    {
-      "name": "機械人創新科技隊",
-      "cat": "智能",
-      "v26": 0,
-      "v25": 11,
-      "vAvg": 13.2,
-      "diff25": -11,
-      "diffAvg": -13.2
-    },
-    {
-      "name": "塗鴉班",
-      "cat": "藝術",
-      "v26": 0,
-      "v25": 11,
-      "vAvg": 16.0,
-      "diff25": -11,
-      "diffAvg": -16.0
+      "v26": 40,
+      "v25": 24,
+      "vAvg": 23.8,
+      "diff25": 16,
+      "diffAvg": 16.2
     },
     {
       "name": "合唱團",
@@ -842,22 +885,76 @@
       "diffAvg": 6.7
     },
     {
-      "name": "德語班",
-      "cat": "智能",
-      "v26": 0,
-      "v25": 8,
-      "vAvg": 1.3,
-      "diff25": -8,
-      "diffAvg": -1.3
+      "name": "籃球隊",
+      "cat": "體育",
+      "v26": 35,
+      "v25": 34,
+      "vAvg": 26.8,
+      "diff25": 1,
+      "diffAvg": 8.2
     },
     {
-      "name": "攝影隊",
+      "name": "學生團契",
+      "cat": "宗教",
+      "v26": 34,
+      "v25": 29,
+      "vAvg": 7.3,
+      "diff25": 5,
+      "diffAvg": 26.7
+    },
+    {
+      "name": "女子排球隊",
+      "cat": "體育",
+      "v26": 25,
+      "v25": 23,
+      "vAvg": 23.7,
+      "diff25": 2,
+      "diffAvg": 1.3
+    },
+    {
+      "name": "慕德流行音樂團",
+      "cat": "音樂",
+      "v26": 25,
+      "v25": 28,
+      "vAvg": 6.5,
+      "diff25": -3,
+      "diffAvg": 18.5
+    },
+    {
+      "name": "越野跑隊",
+      "cat": "體育",
+      "v26": 25,
+      "v25": 0,
+      "vAvg": 0.0,
+      "diff25": 25,
+      "diffAvg": 25.0
+    },
+    {
+      "name": "足球隊",
+      "cat": "體育",
+      "v26": 25,
+      "v25": 27,
+      "vAvg": 4.5,
+      "diff25": -2,
+      "diffAvg": 20.5
+    },
+    {
+      "name": "英語話劇團",
       "cat": "藝術",
-      "v26": 2,
-      "v25": 8,
-      "vAvg": 3.0,
-      "diff25": -6,
-      "diffAvg": -1.0
+      "v26": 23,
+      "v25": 12,
+      "vAvg": 13.8,
+      "diff25": 11,
+      "diffAvg": 9.2
+    },
+    {
+      "name": "基督少年軍",
+      "cat": "服務",
+      "v26": 22,
+      "v25": 21,
+      "vAvg": 21.0,
+      "diff25": 1,
+      "diffAvg": 1.0
     }
   ],
   "lead_meta": {
@@ -976,11 +1073,10 @@
       const maxRise = Math.max(...M.risers_vs_2526.map(x => x.diff25));
       document.getElementById("risersList").innerHTML = M.risers_vs_2526.map(x => {
         const w = Math.max(12, Math.round((x.diff25 / maxRise) * 100));
-        const tag = x.v25 === 0 ? "26-27 新設／復辦" : `${x.v25} → ${x.v26}`;
         return `<div>
           <div class="bar-item-head">
-            <span><strong>${x.name}</strong> <span style="color:#94a3b8;font-size:0.78rem;">[${x.cat}]</span></span>
-            <span style="color:#6ee7b7;font-weight:800;">+${x.diff25} <span style="color:#94a3b8;font-weight:400;font-size:0.78rem;">(${tag})</span></span>
+            <span><strong>${x.name}</strong> <span style="color:#94a3b8;font-size:0.76rem;">[${x.cat}]</span></span>
+            <span style="color:#6ee7b7;font-weight:800;">+${x.diff25} <span style="color:#94a3b8;font-weight:400;font-size:0.76rem;">(${x.v25}→${x.v26})</span></span>
           </div>
           <div class="bar-track"><div class="bar-fill" data-width="${w}%" style="background:linear-gradient(90deg,#059669,#34d399);"></div></div>
         </div>`;
@@ -989,13 +1085,24 @@
       const maxFall = Math.max(...M.fallers_vs_2526.map(x => Math.abs(x.diff25)));
       document.getElementById("fallersList").innerHTML = M.fallers_vs_2526.map(x => {
         const w = Math.max(12, Math.round((Math.abs(x.diff25) / maxFall) * 100));
-        const tag = x.v26 === 0 ? `${x.v25} → 停辦` : `${x.v25} → ${x.v26}`;
         return `<div>
           <div class="bar-item-head">
-            <span><strong>${x.name}</strong> <span style="color:#94a3b8;font-size:0.78rem;">[${x.cat}]</span></span>
-            <span style="color:#fda4af;font-weight:800;">${x.diff25} <span style="color:#94a3b8;font-weight:400;font-size:0.78rem;">(${tag})</span></span>
+            <span><strong>${x.name}</strong> <span style="color:#94a3b8;font-size:0.76rem;">[${x.cat}]</span></span>
+            <span style="color:#fda4af;font-weight:800;">${x.diff25} <span style="color:#94a3b8;font-weight:400;font-size:0.76rem;">(${x.v25}→${x.v26})</span></span>
           </div>
           <div class="bar-track"><div class="bar-fill" data-width="${w}%" style="background:linear-gradient(90deg,#e11d48,#fb7185);"></div></div>
+        </div>`;
+      }).join("");
+
+      const maxTop = Math.max(...M.top10_2627.map(x => x.v26));
+      document.getElementById("top10List").innerHTML = M.top10_2627.map((x, idx) => {
+        const w = Math.max(18, Math.round((x.v26 / maxTop) * 100));
+        return `<div>
+          <div class="bar-item-head">
+            <span><span style="color:#fbbf24;font-weight:800;margin-right:4px;">#${idx + 1}</span><strong>${x.name}</strong> <span style="color:#94a3b8;font-size:0.76rem;">[${x.cat}]</span></span>
+            <span style="color:#fde68a;font-weight:800;">${x.v26} 人</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" data-width="${w}%" style="background:linear-gradient(90deg,#d97706,#fbbf24);"></div></div>
         </div>`;
       }).join("");
     }
