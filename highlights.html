@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026-2027 課外活動與領袖發展年度重點報告</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-deep: #060b18;
+      --bg-mid: #0b1328;
+      --glass: rgba(15, 23, 42, 0.62);
+      --glass-border: rgba(148, 163, 184, 0.18);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --blue: #3b82f6;
+      --emerald: #34d399;
+      --violet: #a78bfa;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+      background: var(--bg-deep);
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* Ambient animated aurora orbs */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+      background: radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.12), transparent 45%),
+                  radial-gradient(circle at 80% 30%, rgba(167, 139, 250, 0.12), transparent 45%),
+                  radial-gradient(circle at 50% 85%, rgba(52, 211, 153, 0.10), transparent 50%),
+                  linear-gradient(180deg, #060b18 0%, #0b1328 50%, #060b18 100%);
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.35;
+      animation: floatOrb 18s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 420px; height: 420px; background: #1d4ed8; top: -80px; left: -100px; }
+    .orb-2 { width: 380px; height: 380px; background: #7c3aed; top: 38%; right: -120px; animation-delay: -6s; }
+    .orb-3 { width: 440px; height: 440px; background: #0f766e; bottom: -100px; left: 25%; animation-delay: -11s; }
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(40px, -35px) scale(1.12); }
+    }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--violet), var(--emerald));
+      z-index: 100;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
+    }
+
+    /* Sticky Glass Navigation */
+    .top-nav {
+      position: fixed;
+      top: 3px;
+      left: 0;
+      right: 0;
+      z-index: 90;
+      background: rgba(6, 11, 24, 0.72);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--glass-border);
+      padding: 10px 24px;
+    }
+    .top-nav-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #fff, var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .nav-link {
+      text-decoration: none;
+      color: #cbd5e1;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(255, 255, 255, 0.04);
+      transition: all 0.2s ease;
+    }
+    .nav-link:hover { background: rgba(56, 189, 248, 0.16); color: #fff; border-color: var(--cyan); }
+    .nav-link.active { background: linear-gradient(90deg, #2563eb, #0d9488); color: #fff; border-color: transparent; }
+
+    /* Side floating dots */
+    .side-dots {
+      position: fixed;
+      right: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 80;
+    }
+    .dot-link {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      transition: all 0.25s ease;
+      position: relative;
+    }
+    .dot-link.active, .dot-link:hover {
+      background: var(--cyan);
+      transform: scale(1.4);
+      box-shadow: 0 0 12px var(--cyan);
+    }
+
+    /* Sections */
+    .story-section {
+      min-height: 100vh;
+      padding: 104px 24px 72px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .section-inner {
+      max-width: 1220px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .chapter-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--cyan);
+      margin-bottom: 14px;
+    }
+    .hero-title {
+      font-size: clamp(2.1rem, 4.6vw, 3.6rem);
+      font-weight: 900;
+      line-height: 1.18;
+      margin: 0 0 16px;
+      background: linear-gradient(120deg, #ffffff 15%, #bae6fd 55%, #6ee7b7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-lead {
+      font-size: clamp(1rem, 1.5vw, 1.18rem);
+      color: #cbd5e1;
+      max-width: 780px;
+      margin: 0 0 36px;
+    }
+    .sec-title {
+      font-size: clamp(1.6rem, 3vw, 2.35rem);
+      font-weight: 800;
+      margin: 0 0 10px;
+      color: #fff;
+    }
+    .sec-desc {
+      font-size: 0.98rem;
+      color: var(--muted);
+      margin: 0 0 28px;
+      max-width: 820px;
+    }
+
+    /* Glass Cards */
+    .glass-card {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 22px 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .glass-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    /* Grids */
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .grid-12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; }
+    .span-7 { grid-column: span 7; }
+    .span-5 { grid-column: span 5; }
+    .span-8 { grid-column: span 8; }
+    .span-4 { grid-column: span 4; }
+
+    /* Stat Typography */
+    .stat-label { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+    .stat-big {
+      font-size: clamp(2rem, 3.2vw, 2.75rem);
+      font-weight: 900;
+      line-height: 1.1;
+      margin: 8px 0 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .c-cyan { color: var(--cyan); }
+    .c-emerald { color: var(--emerald); }
+    .c-violet { color: var(--violet); }
+    .c-amber { color: var(--amber); }
+    .c-rose { color: var(--rose); }
+    .stat-sub { font-size: 0.83rem; color: #cbd5e1; }
+
+    .delta-pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-right: 6px;
+      margin-top: 4px;
+    }
+    .dp-pos { background: rgba(52, 211, 153, 0.16); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.35); }
+    .dp-neg { background: rgba(251, 113, 133, 0.16); color: #fda4af; border: 1px solid rgba(251, 113, 133, 0.35); }
+    .dp-info { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+
+    /* Scroll down cue */
+    .scroll-cue {
+      margin-top: 42px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--cyan);
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-decoration: none;
+      animation: bounceCue 2.2s infinite;
+    }
+    @keyframes bounceCue {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(7px); }
+    }
+
+    /* Animated progress bars */
+    .bar-list { display: flex; flex-direction: column; gap: 13px; }
+    .bar-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.88rem;
+      margin-bottom: 5px;
+    }
+    .bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.15);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .chart-wrap { position: relative; height: 340px; width: 100%; }
+    .chart-wrap-sm { position: relative; height: 280px; width: 100%; }
+
+    /* Reveal Animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(36px);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .delay-1 { transition-delay: 0.12s; }
+    .delay-2 { transition-delay: 0.24s; }
+    .delay-3 { transition-delay: 0.36s; }
+
+    /* CTA Buttons */
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 24px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+    }
+    .cta-primary {
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.4);
+    }
+    .cta-primary:hover { transform: translateY(-2px); filter: brightness(1.1); }
+    .cta-secondary {
+      background: rgba(52, 211, 153, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #6ee7b7;
+    }
+    .cta-secondary:hover { background: rgba(52, 211, 153, 0.24); transform: translateY(-2px); }
+
+    @media (max-width: 980px) {
+      .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .span-7, .span-5, .span-8, .span-4 { grid-column: span 12; }
+      .side-dots { display: none; }
+      .story-section { min-height: auto; padding: 92px 16px 56px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <nav class="top-nav">
+    <div class="top-nav-inner">
+      <div class="brand">2026–2027 課外活動與領袖發展數據專題</div>
+      <div class="nav-links">
+        <a class="nav-link active" href="./highlights.html">✨ 26-27 年度重點簡報</a>
+        <a class="nav-link" href="./index.html">📊 恆常課外活動跨年對比</a>
+        <a class="nav-link" href="./leaders.html">🏅 領袖訓練與全校參與整合</a>
+      </div>
+    </div>
+  </nav>
+
+  <aside class="side-dots" id="sideDots">
+    <a class="dot-link active" href="#sec-hero" title="年度總覽"></a>
+    <a class="dot-link" href="#sec-eca-scale" title="恆常 ECA 規模對比"></a>
+    <a class="dot-link" href="#sec-categories" title="七大活動性質轉型"></a>
+    <a class="dot-link" href="#sec-movers" title="焦點活動升跌榜"></a>
+    <a class="dot-link" href="#sec-grades" title="年級參與結構"></a>
+    <a class="dot-link" href="#sec-leaders" title="領袖訓練與全校整合"></a>
+    <a class="dot-link" href="#sec-explore" title="深入互動儀表板"></a>
+  </aside>
+
+  <!-- SECTION 1: HERO -->
+  <section class="story-section" id="sec-hero">
+    <div class="section-inner">
+      <div class="reveal">
+        <span class="chapter-tag">2026–2027 ANNUAL INSIGHTS · 全校去識別化數據報告</span>
+        <h1 class="hero-title">全校參與邁向雙軌共融：<br/>63.2% 學生投身課外活動與領袖訓練</h1>
+        <p class="hero-lead">
+          綜合 2026–2027 學年恆常課外活動（對比 25-26 與歷年 6 屆均值）及 27 個領袖與學會幹事團隊數據，
+          全面呈現本校學生活動版圖之擴張、轉型與覆蓋深度。
+        </p>
+      </div>
+
+      <div class="grid-4">
+        <div class="glass-card reveal delay-1">
+          <div class="stat-label">全校整合去重參與覆蓋率</div>
+          <div class="stat-big c-emerald"><span class="count-up" data-target="63.2" data-decimals="1">0</span>%</div>
+          <div class="stat-sub">502 / 794 名學生參與 ECA 或領袖訓練（S1–S5 達 <strong>73.7%</strong>）</div>
+        </div>
+        <div class="glass-card reveal delay-1">
+          <div class="stat-label">26-27 雙軌總參與人次</div>
+          <div class="stat-big c-cyan"><span class="count-up" data-target="845" data-decimals="0">0</span></div>
+          <div class="stat-sub">恆常 ECA 579 人次 ＋ 領袖與學會幹事 266 職位人次</div>
+        </div>
+        <div class="glass-card reveal delay-2">
+          <div class="stat-label">26-27 恆常 ECA 規模</div>
+          <div class="stat-big c-amber"><span class="count-up" data-target="579" data-decimals="0">0</span> 人次</div>
+          <div class="stat-sub">445 名不重複學生｜較歷年平均高出 <strong>+11.2%</strong></div>
+        </div>
+        <div class="glass-card reveal delay-3">
+          <div class="stat-label">領袖訓練及學會幹事</div>
+          <div class="stat-big c-violet"><span class="count-up" data-target="189" data-decimals="0">0</span> 人</div>
+          <div class="stat-sub">涵蓋 27 個組織、266 個職位｜<strong>69.8%</strong> 兼為 ECA 成員</div>
+        </div>
+      </div>
+
+      <a href="#sec-eca-scale" class="scroll-cue reveal delay-3">向下滑動探索重點變化 ↓</a>
+    </div>
+  </section>
+
+  <!-- SECTION 2: ECA SCALE VS 25-26 & AVG -->
+  <section class="story-section" id="sec-eca-scale">
+    <div class="section-inner">
+      <div class="reveal">
+        <span class="chapter-tag">CHAPTER 01 · 恆常課外活動總體規模</span>
+        <h2 class="sec-title">穩守歷史次高水位：顯著領先歷年平均，高階參與成常態</h2>
+        <p class="sec-desc">
+          2026–2027 恆常課外活動錄得 579 人次、445 名不重複學生。相較 25-26（含 75 周年音樂劇團一次性 32 人次高峰）僅溫和回調，
+          但對比過去 6 屆歷年平均（19-20 至 25-26）仍大幅躍升，反映疫後參與熱度已轉化為穩固常態。
+        </p>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:22px;">
+        <div class="glass-card reveal delay-1">
+          <div class="stat-label">26-27 總參與人次</div>
+          <div class="stat-big c-cyan"><span class="count-up" data-target="579" data-decimals="0">0</span></div>
+          <div>
+            <span class="delta-pill dp-pos">較歷年平均 (520.5)：+58.5 (+11.2%)</span>
+            <span class="delta-pill dp-neg">較 25-26 (609)：-30 (-4.9%)</span>
+          </div>
+        </div>
+        <div class="glass-card reveal delay-2">
+          <div class="stat-label">26-27 不重複參與人數</div>
+          <div class="stat-big c-emerald"><span class="count-up" data-target="445" data-decimals="0">0</span></div>
+          <div>
+            <span class="delta-pill dp-pos">較歷年平均 (405.5)：+39.5 (+9.7%)</span>
+            <span class="delta-pill dp-neg">較 25-26 (451)：-6 (-1.3%)</span>
+          </div>
+        </div>
+        <div class="glass-card reveal delay-3">
+          <div class="stat-label">一人多項（≥2 項活動）佔比</div>
+          <div class="stat-big c-violet"><span class="count-up" data-target="28.5" data-decimals="1">0</span>%</div>
+          <div>
+            <span class="delta-pill dp-pos">高於歷年平均 (26.1%)：+2.4 pp</span>
+            <span class="delta-pill dp-info">26-27 共 127 人參加多項活動</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card reveal delay-2">
+        <div class="chart-wrap"><canvas id="scaleCompareChart"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: 7 CATEGORIES SHIFT -->
+  <section class="story-section" id="sec-categories">
+    <div class="section-inner">
+      <div class="reveal">
+        <span class="chapter-tag">CHAPTER 02 · 七大活動性質結構轉移</span>
+        <h2 class="sec-title">體育強勢創歷史新高，宗教與音樂擴張，智能邁向 AI 與無人機轉型</h2>
+        <p class="sec-desc">
+          對比 25-26 與歷年平均，26-27 出現鮮明的板塊輪動：體育受惠於越野跑隊與足球隊站穩規模而突破 198 人次；
+          學生團契帶動宗教連年上揚；智能類別則由傳統創科硬體轉向 AI 影片創作與無人機表演。
+        </p>
+      </div>
+
+      <div class="grid-12">
+        <div class="glass-card span-7 reveal delay-1">
+          <div class="chart-wrap"><canvas id="catTriCompareChart"></canvas></div>
+        </div>
+        <div class="span-5" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="glass-card reveal delay-1">
+            <div class="stat-label">🏆 體育：34.2% 佔比居全校之冠</div>
+            <div style="font-size:1.35rem;font-weight:800;color:var(--cyan);margin:4px 0;">198 人次（創 7 屆新高）</div>
+            <div class="stat-sub">較 25-26 (169) <strong>+17.2%</strong>｜較歷年平均 (139.7) <strong>+41.8%</strong></div>
+          </div>
+          <div class="glass-card reveal delay-2">
+            <div class="stat-label">🎵 音樂 & ✝️ 宗教：顯著跑贏歷年均值</div>
+            <div style="font-size:1.15rem;font-weight:800;color:var(--emerald);margin:4px 0;">音樂 71 人次｜宗教 34 人次</div>
+            <div class="stat-sub">音樂較歷年平均 (56.7) <strong>+25.2%</strong>；宗教連升三屆，較 25-26 <strong>+17.2%</strong></div>
+          </div>
+          <div class="glass-card reveal delay-3">
+            <div class="stat-label">🤖 智能與興趣：結構汰舊換新</div>
+            <div style="font-size:1.15rem;font-weight:800;color:var(--amber);margin:4px 0;">智能 127 人次｜興趣 17 人次</div>
+            <div class="stat-sub">智能因創客／機械人停開較 25-26 減 18.1%，但 AI 影片(18)與無人機(21)成新引擎；興趣類則較歷年平均 (37.0) 縮減 54.1%。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: RISERS & FALLERS -->
+  <section class="story-section" id="sec-movers">
+    <div class="section-inner">
+      <div class="reveal">
+        <span class="chapter-tag">CHAPTER 03 · 焦點活動升跌榜（26-27 vs 25-26）</span>
+        <h2 class="sec-title">新興亮點強勢湧現 vs 階段性項目與傳統團隊調整</h2>
+        <p class="sec-desc">
+          聚焦 26-27 較去年（25-26）人數增長最多與減幅最顯著的項目，清晰呈現課程與團隊的新陳代謝。
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="glass-card reveal delay-1" style="border-top:3px solid var(--emerald);">
+          <h3 style="margin:0 0 16px;color:var(--emerald);font-size:1.1rem;">▲ 26-27 增長及新設亮點（Top 8）</h3>
+          <div class="bar-list" id="risersList"></div>
+        </div>
+
+        <div class="glass-card reveal delay-2" style="border-top:3px solid var(--rose);">
+          <h3 style="margin:0 0 16px;color:var(--rose);font-size:1.1rem;">▼ 較 25-26 減幅或停開項目（Top 8）</h3>
+          <div class="bar-list" id="fallersList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: GRADE HIGHLIGHTS -->
+  <section class="story-section" id="sec-grades">
+    <div class="section-inner">
+      <div class="reveal">
+        <span class="chapter-tag">CHAPTER 04 · 恆常 ECA 年級結構變化</span>
+        <h2 class="sec-title">中五 (S5) 逆勢大爆發：高年級參與動能創近年新高</h2>
+        <p class="sec-desc">
+          初中（S1–S3）依然維持穩健基本盤，當中 S2 與 S3 均高於歷年均值；最矚目的是 <strong>S5</strong> 參與人次逆勢飆升至 70 人次（56 人），
+          較 25-26 大增 <strong>+27.3%</strong>、較歷年平均更躍升 <strong>+47.4%</strong>！
+        </p>
+      </div>
+
+      <div class="grid-12">
+        <div class="glass-card span-8 reveal delay-1">
+          <div class="chart-wrap"><canvas id="gradeTriChart"></canvas></div>
+        </div>
+        <div class="span-4" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="glass-card reveal delay-1">
+            <div class="stat-label">🚀 S5 成長冠軍</div>
+            <div class="stat-big c-emerald">70 <span style="font-size:1rem;">人次</span></div>
+            <div class="stat-sub">56 名不重複學生｜較 25-26 (+15 人次 / +27.3%)｜較歷年平均 (+47.4%)</div>
+          </div>
+          <div class="glass-card reveal delay-2">
+            <div class="stat-label">🌱 初中基本盤（S1–S3）</div>
+            <div class="stat-big c-cyan">433 <span style="font-size:1rem;">人次</span></div>
+            <div class="stat-sub">324 名不重複學生｜佔全校恆常 ECA 總人次 <strong>74.8%</strong></div>
+          </div>
+          <div class="glass-card reveal delay-3">
+            <div class="stat-label">📈 高中佔比抬升（S4–S6）</div>
+            <div class="stat-big c-violet">25.2%</div>
+            <div class="stat-sub">146 人次（121 人），高於歷年平均之 23.9%，高中參與更趨活躍</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: LEADERSHIP + COMBINED SCHOOL COVERAGE -->
+  <section class="story-section" id="sec-leaders">
+    <div class="section-inner">
+      <div class="reveal">
+        <span class="chapter-tag">CHAPTER 05 · 2026–2027 領袖訓練與全校參與整合</span>
+        <h2 class="sec-title">雙軌整合拉高全校覆蓋率：中一至中五近四分之三學生投入校園活動</h2>
+        <p class="sec-desc">
+          將 27 個校內領袖與學科學會團隊（266 職位、189 名學生）與恆常課外活動整合後，
+          全校 794 名學生中共有 <strong>502 人（63.2%）</strong> 參與最少一項活動或領袖職務；
+          其中領袖訓練在高中（S4、S5）發揮關鍵拉動效應，將 S5 全級覆蓋率一口氣推升至 <strong>63.1%</strong>。
+        </p>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:20px;">
+        <div class="glass-card reveal delay-1">
+          <div class="stat-label">全校整合參與人數</div>
+          <div class="stat-big c-emerald">502 <span style="font-size:1rem;">/ 794</span></div>
+          <div class="stat-sub">覆蓋率 <strong>63.2%</strong>（較單計 ECA 56.0% <strong>+7.2 pp</strong>）</div>
+        </div>
+        <div class="glass-card reveal delay-1">
+          <div class="stat-label">跨界雙棲學生</div>
+          <div class="stat-big c-violet">132 <span style="font-size:1rem;">人</span></div>
+          <div class="stat-sub">佔 189 名領袖學生達 <strong>69.8%</strong> 同時參與恆常 ECA</div>
+        </div>
+        <div class="glass-card reveal delay-2">
+          <div class="stat-label">領袖職位與組織</div>
+          <div class="stat-big c-cyan">266 <span style="font-size:1rem;">職位</span></div>
+          <div class="stat-sub">領袖生/大使 154｜六社 90｜學生會 11｜學科學會 11</div>
+        </div>
+        <div class="glass-card reveal delay-3">
+          <div class="stat-label">跨團隊兼任領袖</div>
+          <div class="stat-big c-amber">55 <span style="font-size:1rem;">人</span></div>
+          <div class="stat-sub">佔領袖總人數 <strong>29.1%</strong> 兼任 2 項或以上領袖職務</div>
+        </div>
+      </div>
+
+      <div class="grid-12">
+        <div class="glass-card span-8 reveal delay-1">
+          <h3 style="margin:0 0 12px;font-size:1rem;color:#e2e8f0;">各年級雙軌整合參與人數與全級覆蓋率（S1 達 97.1%、S2 達 81.0%、S3–S5 均破 62%）</h3>
+          <div class="chart-wrap-sm"><canvas id="combinedCoverageChart"></canvas></div>
+        </div>
+        <div class="glass-card span-4 reveal delay-2">
+          <h3 style="margin:0 0 12px;font-size:1rem;color:#e2e8f0;">266 個領袖職位四大板塊分佈</h3>
+          <div class="chart-wrap-sm"><canvas id="leadCatChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 7: EXPLORE MORE -->
+  <section class="story-section" id="sec-explore" style="min-height:68vh;">
+    <div class="section-inner" style="text-align:center;">
+      <div class="reveal">
+        <span class="chapter-tag">EXPLORE FURTHER · 深度數據儀表板</span>
+        <h2 class="sec-title">需要自訂年份對比或按年級／性別下鑽篩選？</h2>
+        <p class="sec-desc" style="margin:0 auto 30px;">
+          點擊下方按鈕進入互動式儀表板，自由切換單年／多學年對照、檢視 59 項活動個別走勢及 27 個領袖團隊明細統計。
+        </p>
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:16px;">
+          <a class="cta-btn cta-primary" href="./index.html">📊 進入恆常課外活動跨年對比儀表板 →</a>
+          <a class="cta-btn cta-secondary" href="./leaders.html">🏅 進入領袖訓練與全校整合統計頁 →</a>
+        </div>
+        <p style="margin-top:44px;font-size:0.8rem;color:var(--muted);">
+          本頁面全數採用去識別化彙總數據（2019-20 至 2026-27，21-22 空檔已略過），不含任何學生姓名、班號或個人資料。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <script id="metrics-data" type="application/json">{
+  "eca": {
+    "rec_2627": 579,
+    "rec_2526": 609,
+    "rec_avg6": 520.5,
+    "u_2627": 445,
+    "u_2526": 451,
+    "u_avg6": 405.5,
+    "multi_pct_2627": 28.5,
+    "multi_pct_2526": 32.6,
+    "multi_pct_avg6": 26.1,
+    "cats": [
+      {
+        "name": "體育",
+        "v2627": 198,
+        "v2526": 169,
+        "vAvg": 139.7
+      },
+      {
+        "name": "智能",
+        "v2627": 127,
+        "v2526": 155,
+        "vAvg": 141.2
+      },
+      {
+        "name": "服務",
+        "v2627": 62,
+        "v2526": 62,
+        "vAvg": 70.2
+      },
+      {
+        "name": "藝術",
+        "v2627": 70,
+        "v2526": 89,
+        "vAvg": 68.5
+      },
+      {
+        "name": "音樂",
+        "v2627": 71,
+        "v2526": 88,
+        "vAvg": 56.7
+      },
+      {
+        "name": "興趣",
+        "v2627": 17,
+        "v2526": 17,
+        "vAvg": 37.0
+      },
+      {
+        "name": "宗教",
+        "v2627": 34,
+        "v2526": 29,
+        "vAvg": 7.3
+      }
+    ],
+    "grades": [
+      {
+        "name": "S1",
+        "rec2627": 192,
+        "rec2526": 208,
+        "recAvg": 179.2,
+        "u2627": 134,
+        "u2526": 137,
+        "uAvg": 131.0
+      },
+      {
+        "name": "S2",
+        "rec2627": 140,
+        "rec2526": 147,
+        "recAvg": 123.3,
+        "u2627": 109,
+        "u2526": 107,
+        "uAvg": 94.5
+      },
+      {
+        "name": "S3",
+        "rec2627": 101,
+        "rec2526": 100,
+        "recAvg": 93.7,
+        "u2627": 81,
+        "u2526": 82,
+        "uAvg": 74.0
+      },
+      {
+        "name": "S4",
+        "rec2627": 74,
+        "rec2526": 88,
+        "recAvg": 73.8,
+        "u2627": 63,
+        "u2526": 67,
+        "uAvg": 60.0
+      },
+      {
+        "name": "S5",
+        "rec2627": 70,
+        "rec2526": 55,
+        "recAvg": 47.5,
+        "u2627": 56,
+        "u2526": 47,
+        "uAvg": 43.0
+      },
+      {
+        "name": "S6",
+        "rec2627": 2,
+        "rec2526": 11,
+        "recAvg": 3.0,
+        "u2627": 2,
+        "u2526": 11,
+        "uAvg": 3.0
+      }
+    ]
+  },
+  "risers_vs_2526": [
+    {
+      "name": "越野跑隊",
+      "cat": "體育",
+      "v26": 25,
+      "v25": 0,
+      "vAvg": 0.0,
+      "diff25": 25,
+      "diffAvg": 25.0
+    },
+    {
+      "name": "AI影片創作課程",
+      "cat": "智能",
+      "v26": 18,
+      "v25": 0,
+      "vAvg": 0.0,
+      "diff25": 18,
+      "diffAvg": 18.0
+    },
+    {
+      "name": "公益少年團",
+      "cat": "服務",
+      "v26": 40,
+      "v25": 24,
+      "vAvg": 23.8,
+      "diff25": 16,
+      "diffAvg": 16.2
+    },
+    {
+      "name": "陶藝班",
+      "cat": "藝術",
+      "v26": 15,
+      "v25": 0,
+      "vAvg": 3.8,
+      "diff25": 15,
+      "diffAvg": 11.2
+    },
+    {
+      "name": "英語話劇團",
+      "cat": "藝術",
+      "v26": 23,
+      "v25": 12,
+      "vAvg": 13.8,
+      "diff25": 11,
+      "diffAvg": 9.2
+    },
+    {
+      "name": "獨木舟隊",
+      "cat": "體育",
+      "v26": 22,
+      "v25": 16,
+      "vAvg": 23.8,
+      "diff25": 6,
+      "diffAvg": -1.8
+    },
+    {
+      "name": "運動攀登隊",
+      "cat": "體育",
+      "v26": 14,
+      "v25": 9,
+      "vAvg": 6.7,
+      "diff25": 5,
+      "diffAvg": 7.3
+    },
+    {
+      "name": "學生團契",
+      "cat": "宗教",
+      "v26": 34,
+      "v25": 29,
+      "vAvg": 7.3,
+      "diff25": 5,
+      "diffAvg": 26.7
+    }
+  ],
+  "fallers_vs_2526": [
+    {
+      "name": "75周年音樂劇團",
+      "cat": "藝術",
+      "v26": 0,
+      "v25": 32,
+      "vAvg": 5.3,
+      "diff25": -32,
+      "diffAvg": -5.3
+    },
+    {
+      "name": "慕德創客隊",
+      "cat": "智能",
+      "v26": 0,
+      "v25": 17,
+      "vAvg": 25.0,
+      "diff25": -17,
+      "diffAvg": -25.0
+    },
+    {
+      "name": "紅十字會青年團",
+      "cat": "服務",
+      "v26": 0,
+      "v25": 17,
+      "vAvg": 25.3,
+      "diff25": -17,
+      "diffAvg": -25.3
+    },
+    {
+      "name": "機械人創新科技隊",
+      "cat": "智能",
+      "v26": 0,
+      "v25": 11,
+      "vAvg": 13.2,
+      "diff25": -11,
+      "diffAvg": -13.2
+    },
+    {
+      "name": "塗鴉班",
+      "cat": "藝術",
+      "v26": 0,
+      "v25": 11,
+      "vAvg": 16.0,
+      "diff25": -11,
+      "diffAvg": -16.0
+    },
+    {
+      "name": "合唱團",
+      "cat": "音樂",
+      "v26": 39,
+      "v25": 48,
+      "vAvg": 32.3,
+      "diff25": -9,
+      "diffAvg": 6.7
+    },
+    {
+      "name": "德語班",
+      "cat": "智能",
+      "v26": 0,
+      "v25": 8,
+      "vAvg": 1.3,
+      "diff25": -8,
+      "diffAvg": -1.3
+    },
+    {
+      "name": "攝影隊",
+      "cat": "藝術",
+      "v26": 2,
+      "v25": 8,
+      "vAvg": 3.0,
+      "diff25": -6,
+      "diffAvg": -1.0
+    }
+  ],
+  "lead_meta": {
+    "year": "2026-2027",
+    "schoolTotalStudents": 794,
+    "leaderRecordsCount": 266,
+    "leaderUniqueUsers": 189,
+    "ecaRecordsCount": 579,
+    "ecaUniqueUsers": 445,
+    "bothUniqueUsers": 132,
+    "combinedUniqueUsers": 502
+  },
+  "lead_by_cat": {
+    "領袖生／大使": 154,
+    "學生會": 11,
+    "六社幹事": 90,
+    "學科學會幹事": 11
+  },
+  "multi_lead_students": 55,
+  "combined_grades": [
+    {
+      "grade": "S1",
+      "enroll": 138,
+      "onlyEca": 134,
+      "both": 0,
+      "onlyLead": 0,
+      "combined": 134,
+      "covPct": 97.1
+    },
+    {
+      "grade": "S2",
+      "enroll": 142,
+      "onlyEca": 82,
+      "both": 27,
+      "onlyLead": 6,
+      "combined": 115,
+      "covPct": 81.0
+    },
+    {
+      "grade": "S3",
+      "enroll": 141,
+      "onlyEca": 48,
+      "both": 33,
+      "onlyLead": 9,
+      "combined": 90,
+      "covPct": 63.8
+    },
+    {
+      "grade": "S4",
+      "enroll": 127,
+      "onlyEca": 26,
+      "both": 37,
+      "onlyLead": 16,
+      "combined": 79,
+      "covPct": 62.2
+    },
+    {
+      "grade": "S5",
+      "enroll": 130,
+      "onlyEca": 21,
+      "both": 35,
+      "onlyLead": 26,
+      "combined": 82,
+      "covPct": 63.1
+    },
+    {
+      "grade": "S6",
+      "enroll": 116,
+      "onlyEca": 2,
+      "both": 0,
+      "onlyLead": 0,
+      "combined": 2,
+      "covPct": 1.7
+    }
+  ]
+}</script>
+  <script>
+    const M = JSON.parse(document.getElementById("metrics-data").textContent);
+
+    // Chart.js dark defaults
+    Chart.defaults.color = "#cbd5e1";
+    Chart.defaults.borderColor = "rgba(148, 163, 184, 0.14)";
+    Chart.defaults.font.family = '"Microsoft JhengHei", "PingFang TC", system-ui, sans-serif';
+
+    // Scroll progress & active side dot
+    const sections = Array.from(document.querySelectorAll(".story-section"));
+    const dots = Array.from(document.querySelectorAll(".dot-link"));
+    window.addEventListener("scroll", () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById("scrollProgress").style.width = `${pct}%`;
+
+      let currentIdx = 0;
+      sections.forEach((sec, idx) => {
+        if (window.scrollY >= sec.offsetTop - window.innerHeight * 0.45) currentIdx = idx;
+      });
+      dots.forEach((d, i) => d.classList.toggle("active", i === currentIdx));
+    }, { passive: true });
+
+    // Count-up animation
+    function animateCount(el) {
+      if (el.dataset.done) return;
+      el.dataset.done = "1";
+      const target = parseFloat(el.dataset.target);
+      const decimals = parseInt(el.dataset.decimals || "0", 10);
+      const duration = 1200;
+      const start = performance.now();
+      function step(now) {
+        const p = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const val = target * eased;
+        el.textContent = decimals > 0 ? val.toFixed(decimals) : Math.round(val).toLocaleString();
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    // Build Risers & Fallers animated bar lists
+    function buildMovers() {
+      const maxRise = Math.max(...M.risers_vs_2526.map(x => x.diff25));
+      document.getElementById("risersList").innerHTML = M.risers_vs_2526.map(x => {
+        const w = Math.max(12, Math.round((x.diff25 / maxRise) * 100));
+        const tag = x.v25 === 0 ? "26-27 新設／復辦" : `${x.v25} → ${x.v26}`;
+        return `<div>
+          <div class="bar-item-head">
+            <span><strong>${x.name}</strong> <span style="color:#94a3b8;font-size:0.78rem;">[${x.cat}]</span></span>
+            <span style="color:#6ee7b7;font-weight:800;">+${x.diff25} <span style="color:#94a3b8;font-weight:400;font-size:0.78rem;">(${tag})</span></span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" data-width="${w}%" style="background:linear-gradient(90deg,#059669,#34d399);"></div></div>
+        </div>`;
+      }).join("");
+
+      const maxFall = Math.max(...M.fallers_vs_2526.map(x => Math.abs(x.diff25)));
+      document.getElementById("fallersList").innerHTML = M.fallers_vs_2526.map(x => {
+        const w = Math.max(12, Math.round((Math.abs(x.diff25) / maxFall) * 100));
+        const tag = x.v26 === 0 ? `${x.v25} → 停開` : `${x.v25} → ${x.v26}`;
+        return `<div>
+          <div class="bar-item-head">
+            <span><strong>${x.name}</strong> <span style="color:#94a3b8;font-size:0.78rem;">[${x.cat}]</span></span>
+            <span style="color:#fda4af;font-weight:800;">${x.diff25} <span style="color:#94a3b8;font-weight:400;font-size:0.78rem;">(${tag})</span></span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" data-width="${w}%" style="background:linear-gradient(90deg,#e11d48,#fb7185);"></div></div>
+        </div>`;
+      }).join("");
+    }
+    buildMovers();
+
+    // IntersectionObserver for reveals, count-ups, bars, and lazy chart init
+    const initializedCharts = new Set();
+
+    function initChartForSection(secId) {
+      if (initializedCharts.has(secId)) return;
+      initializedCharts.add(secId);
+
+      if (secId === "sec-eca-scale") {
+        new Chart(document.getElementById("scaleCompareChart"), {
+          type: "bar",
+          data: {
+            labels: ["總參與人次", "不重複學生人數"],
+            datasets: [
+              { label: "2026-27 (主基準)", data: [M.eca.rec_2627, M.eca.u_2627], backgroundColor: "#38bdf8", borderRadius: 8 },
+              { label: "2025-26 (去年)", data: [M.eca.rec_2526, M.eca.u_2526], backgroundColor: "#a78bfa", borderRadius: 8 },
+              { label: "歷年平均 (19-26)", data: [M.eca.rec_avg6, M.eca.u_avg6], backgroundColor: "rgba(148,163,184,0.45)", borderRadius: 8 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            animation: { duration: 1100 },
+            plugins: { legend: { position: "top" } },
+            scales: { y: { beginAtZero: true } }
+          }
+        });
+      }
+
+      if (secId === "sec-categories") {
+        new Chart(document.getElementById("catTriCompareChart"), {
+          type: "bar",
+          data: {
+            labels: M.eca.cats.map(c => c.name),
+            datasets: [
+              { label: "2026-27", data: M.eca.cats.map(c => c.v2627), backgroundColor: "#38bdf8", borderRadius: 5 },
+              { label: "2025-26", data: M.eca.cats.map(c => c.v2526), backgroundColor: "#a78bfa", borderRadius: 5 },
+              { label: "歷年平均 (19-26)", data: M.eca.cats.map(c => c.vAvg), backgroundColor: "rgba(148,163,184,0.45)", borderRadius: 5 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            animation: { duration: 1100 },
+            plugins: { legend: { position: "top" }, tooltip: { mode: "index", intersect: false } },
+            scales: { y: { beginAtZero: true } }
+          }
+        });
+      }
+
+      if (secId === "sec-grades") {
+        new Chart(document.getElementById("gradeTriChart"), {
+          type: "bar",
+          data: {
+            labels: M.eca.grades.map(g => g.name),
+            datasets: [
+              { label: "2026-27 人次", data: M.eca.grades.map(g => g.rec2627), backgroundColor: "#34d399", borderRadius: 5 },
+              { label: "2025-26 人次", data: M.eca.grades.map(g => g.rec2526), backgroundColor: "#38bdf8", borderRadius: 5 },
+              { label: "歷年平均人次", data: M.eca.grades.map(g => g.recAvg), backgroundColor: "rgba(148,163,184,0.45)", borderRadius: 5 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            animation: { duration: 1100 },
+            plugins: { legend: { position: "top" }, tooltip: { mode: "index", intersect: false } },
+            scales: { y: { beginAtZero: true } }
+          }
+        });
+      }
+
+      if (secId === "sec-leaders") {
+        new Chart(document.getElementById("combinedCoverageChart"), {
+          type: "bar",
+          data: {
+            labels: M.combined_grades.map(g => `${g.grade} (${g.covPct}%)`),
+            datasets: [
+              { label: "雙棲 (ECA＋領袖)", data: M.combined_grades.map(g => g.both), backgroundColor: "#a78bfa" },
+              { label: "僅恆常 ECA", data: M.combined_grades.map(g => g.onlyEca), backgroundColor: "#38bdf8" },
+              { label: "僅領袖訓練", data: M.combined_grades.map(g => g.onlyLead), backgroundColor: "#34d399" }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            animation: { duration: 1100 },
+            plugins: { legend: { position: "bottom" }, tooltip: { mode: "index", intersect: false } },
+            scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } }
+          }
+        });
+
+        const catEntries = Object.entries(M.lead_by_cat);
+        new Chart(document.getElementById("leadCatChart"), {
+          type: "doughnut",
+          data: {
+            labels: catEntries.map(([k, v]) => `${k} (${v})`),
+            datasets: [{
+              data: catEntries.map(([, v]) => v),
+              backgroundColor: ["#38bdf8", "#a78bfa", "#fbbf24", "#34d399"],
+              borderColor: "#0b1328",
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            animation: { duration: 1100 },
+            plugins: { legend: { position: "bottom" } }
+          }
+        });
+      }
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        el.classList.add("visible");
+        el.querySelectorAll(".count-up").forEach(animateCount);
+        el.querySelectorAll(".bar-fill").forEach(b => {
+          b.style.width = b.dataset.width;
+        });
+        const sec = el.closest(".story-section");
+        if (sec) initChartForSection(sec.id);
+      });
+    }, { threshold: 0.16 });
+
+    document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+    sections.forEach(sec => {
+      const secObs = new IntersectionObserver(entries => {
+        entries.forEach(e => { if (e.isIntersecting) initChartForSection(sec.id); });
+      }, { threshold: 0.2 });
+      secObs.observe(sec);
+    });
+  </script>
+</body>
+</html>
