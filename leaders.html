@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026-2027 領袖訓練活動及全校參與整合統計</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --primary-soft: #eff6ff;
+      --teal: #0f766e;
+      --amber: #d97706;
+      --purple: #7c3aed;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .header {
+      background: linear-gradient(125deg, #0f172a 0%, #1e3a8a 55%, #0f766e 100%);
+      color: #fff;
+      padding: 18px 28px 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+    }
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .nav-tab {
+      text-decoration: none;
+      color: #dbeafe;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+    .nav-tab:hover { background: rgba(255, 255, 255, 0.22); color: #fff; }
+    .nav-tab.active {
+      background: #fff;
+      color: var(--primary-dark);
+      border-color: #fff;
+    }
+    .year-chip {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      width: fit-content;
+      color: #fde68a;
+      margin-bottom: 4px;
+    }
+    .header h1 { margin: 0; font-size: 1.45rem; font-weight: 800; }
+    .header p { margin: 3px 0 0; font-size: 0.86rem; color: #cbd5e1; }
+    .privacy-badge {
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      color: #ecfdf5;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+    .container {
+      max-width: 1440px;
+      margin: 18px auto 40px;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .control-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      border-top: 4px solid var(--teal);
+    }
+    .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .filter-label { font-weight: 700; font-size: 0.86rem; color: var(--primary-dark); min-width: 82px; }
+    .pill-group { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; align-items: center; }
+    .pill {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      font-family: inherit;
+    }
+    .pill:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 700; }
+    .pill.preset { background: #eef2ff; border-color: #c7d2fe; color: #3730a3; }
+    .pill.preset.active { background: #3730a3; color: #fff; border-color: #3730a3; }
+    .metric-toggle {
+      display: inline-flex;
+      border: 1px solid var(--primary);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .metric-btn {
+      border: none;
+      background: #fff;
+      color: var(--primary);
+      padding: 6px 13px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .metric-btn.active { background: var(--primary); color: #fff; }
+    .reset-btn {
+      margin-left: auto;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--muted);
+      padding: 6px 13px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .reset-btn:hover { background: #f1f5f9; color: var(--text); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      border-left: 5px solid var(--primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .kpi-title { font-size: 0.84rem; color: var(--muted); font-weight: 700; }
+    .kpi-value { font-size: 1.85rem; font-weight: 800; color: var(--text); margin: 5px 0 4px; line-height: 1.1; }
+    .kpi-sub { font-size: 0.8rem; color: var(--muted); }
+
+    .charts-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+    .col-7 { grid-column: span 7; }
+    .col-5 { grid-column: span 5; }
+    .col-6 { grid-column: span 6; }
+    .col-12 { grid-column: span 12; }
+    .card-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .card-title { margin: 0; font-size: 1.02rem; font-weight: 800; color: var(--text); }
+    .card-subtitle { font-size: 0.8rem; color: var(--muted); }
+    .chart-box { position: relative; height: 330px; width: 100%; }
+    .chart-box-tall { position: relative; height: 390px; width: 100%; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    thead th {
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 10px;
+      text-align: center;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    tbody td { padding: 9px 10px; border-bottom: 1px solid #eef2f7; white-space: nowrap; }
+    tbody tr:nth-child(even) { background: #fafbfd; }
+    tbody tr:hover { background: #eff6ff; }
+    tfoot td {
+      background: #f1f5f9;
+      font-weight: 800;
+      padding: 9px 10px;
+      border-top: 2px solid var(--primary-dark);
+      white-space: nowrap;
+    }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .center { text-align: center; }
+    .muted { color: #94a3b8; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+    .b-lead { background: #dbeafe; color: #1e40af; }
+    .b-su { background: #fae8ff; color: #86198f; }
+    .b-house { background: #fef3c7; color: #92400e; }
+    .footer-note { text-align: center; font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+    @media (max-width: 1080px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .col-7, .col-5, .col-6 { grid-column: span 12; }
+    }
+    @media (max-width: 600px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div>
+          <span class="year-chip">2026–2027 學年專題統計</span>
+          <h1>2026-2027 領袖訓練活動及全校參與整合統計</h1>
+          <p>統計 11 個校內學生領袖團隊參與情況，並與恆常課外活動整合分析全校實際參與覆蓋率</p>
+        </div>
+        <div class="privacy-badge">✔ 嚴格去識別化（僅顯示彙總數據，不含任何學生資料）</div>
+      </div>
+      <nav class="nav-tabs">
+        <a class="nav-tab" href="./index.html">📊 恆常課外活動跨年對比 (19-20 至 26-27)</a>
+        <a class="nav-tab active" href="./leaders.html">🏅 26-27 領袖訓練與全校參與整合統計</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Filters -->
+    <section class="card control-bar">
+      <div class="filter-row">
+        <span class="filter-label">年級篩選</span>
+        <div class="pill-group" id="gradePills"></div>
+        <button class="reset-btn" id="resetBtn">重設篩選</button>
+      </div>
+      <div class="filter-row">
+        <span class="filter-label">性別篩選</span>
+        <div class="pill-group" id="sexPills"></div>
+      </div>
+      <div class="filter-row">
+        <span class="filter-label">領袖類別</span>
+        <div class="pill-group" id="orgCatPills"></div>
+      </div>
+    </section>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card" style="border-left-color:#0f766e">
+        <div class="kpi-title">整合全校實際參與人數（ECA ＋ 領袖）</div>
+        <div class="kpi-value" id="kpiCombinedVal">—</div>
+        <div class="kpi-sub" id="kpiCombinedSub">—</div>
+      </div>
+
+      <div class="kpi-card" style="border-left-color:#1d4ed8">
+        <div class="kpi-title">領袖訓練活動參與人數（去重）</div>
+        <div class="kpi-value" id="kpiLeaderVal">—</div>
+        <div class="kpi-sub" id="kpiLeaderSub">—</div>
+      </div>
+
+      <div class="kpi-card" style="border-left-color:#d97706">
+        <div class="kpi-title">恆常課外活動參與人數（去重）</div>
+        <div class="kpi-value" id="kpiEcaVal">—</div>
+        <div class="kpi-sub" id="kpiEcaSub">—</div>
+      </div>
+
+      <div class="kpi-card" style="border-left-color:#7c3aed">
+        <div class="kpi-title">跨界雙棲學生（同時參與 ECA ＋ 領袖）</div>
+        <div class="kpi-value" id="kpiBothVal">—</div>
+        <div class="kpi-sub" id="kpiBothSub">—</div>
+      </div>
+    </section>
+
+    <!-- Charts -->
+    <section class="charts-grid">
+      <div class="card col-7">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">恆常課外活動 ＋ 領袖訓練：各年級整合參與結構（去重人數）</h2>
+            <div class="card-subtitle">按年級分解「雙棲參與」、「僅參與恆常 ECA」、「僅參與領袖訓練」及「全校參與率 (%)」</div>
+          </div>
+          <div class="metric-toggle" id="gradeChartMode">
+            <button class="metric-btn active" data-mode="stacked">整合人數結構</button>
+            <button class="metric-btn" data-mode="headcount">人次總量對比</button>
+          </div>
+        </div>
+        <div class="chart-box"><canvas id="combinedGradeChart"></canvas></div>
+      </div>
+
+      <div class="card col-5">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">全校學生參與版圖（恆常 ECA × 領袖訓練）</h2>
+            <div class="card-subtitle" id="vennSub">顯示選定年級／性別群體之參與覆蓋比例</div>
+          </div>
+        </div>
+        <div class="chart-box"><canvas id="vennDoughnutChart"></canvas></div>
+      </div>
+
+      <div class="card col-6">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">各領袖團隊規模與男女分布（11 個組織）</h2>
+            <div class="card-subtitle">統計各團隊總人數及男 (M)／女 (F) 組成</div>
+          </div>
+        </div>
+        <div class="chart-box-tall"><canvas id="orgSexChart"></canvas></div>
+      </div>
+
+      <div class="card col-6">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">各領袖團隊年級構成（S1–S6 分布）</h2>
+            <div class="card-subtitle">檢視各領袖團隊之初中與高中梯隊結構</div>
+          </div>
+        </div>
+        <div class="chart-box-tall"><canvas id="orgGradeChart"></canvas></div>
+      </div>
+    </section>
+
+    <!-- Table 1: Combined Grade Summary -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">表 1：各年級「恆常課外活動 ＋ 領袖訓練活動」整合參與統計表</h2>
+          <div class="card-subtitle">呈現各級實際學生人數、雙軌參與人次、雙棲重疊人數與整合後全校覆蓋率</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>年級</th>
+              <th>全級總人數</th>
+              <th>恆常 ECA<br>參與人次</th>
+              <th>恆常 ECA<br>不重複人數</th>
+              <th>領袖訓練<br>職位人次</th>
+              <th>領袖訓練<br>不重複人數</th>
+              <th>雙棲參與<br>(ECA∩領袖)</th>
+              <th>整合總人次<br>(ECA+領袖)</th>
+              <th>整合去重人數<br>(ECA∪領袖)</th>
+              <th>整合後全級<br>參與覆蓋率</th>
+            </tr>
+          </thead>
+          <tbody id="gradeTableBody"></tbody>
+          <tfoot id="gradeTableFoot"></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- Table 2: Leadership Organizations Summary -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">表 2：11 個領袖訓練團隊參與結構統計表</h2>
+          <div class="card-subtitle">僅列各團隊統計彙總數據（不含任何學生姓名或個人資料）</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>組織／團隊名稱</th>
+              <th>類別</th>
+              <th>職位總數</th>
+              <th>女 (F)</th>
+              <th>男 (M)</th>
+              <th>女生佔比</th>
+              <th>S1</th>
+              <th>S2</th>
+              <th>S3</th>
+              <th>S4</th>
+              <th>S5</th>
+              <th>S6</th>
+              <th>同時參加<br>恆常 ECA 人數</th>
+            </tr>
+          </thead>
+          <tbody id="orgTableBody"></tbody>
+          <tfoot id="orgTableFoot"></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <div class="footer-note">
+      資料來源：2026-2027 恆常課外活動紀錄（579 人次）及 26-27 學生領袖總名單（228 職位人次）｜ 已去識別化處理，不含任何個人資料
+    </div>
+  </main>
+
+  <script id="embedded-leaders-data" type="application/json">{"meta":{"year":"2026-2027","schoolTotalStudents":796,"leaderRecordsCount":228,"leaderUniqueUsers":171,"ecaRecordsCount":579,"ecaUniqueUsers":445,"bothUniqueUsers":118,"combinedUniqueUsers":498},"orgs":[{"name":"學校領袖生","catIdx":0},{"name":"輔導領袖生","catIdx":0},{"name":"學術領袖生","catIdx":0},{"name":"可持續發展大使","catIdx":0},{"name":"學生會","catIdx":1},{"name":"慕社","catIdx":2},{"name":"德社","catIdx":2},{"name":"信社","catIdx":2},{"name":"義社","catIdx":2},{"name":"仁社","catIdx":2},{"name":"愛社","catIdx":2}],"orgCats":["領袖生／大使","學生會","六社幹事"],"ecaCats":["體育","智能","服務","藝術","音樂","興趣","宗教"],"grades":["S1","S2","S3","S4","S5","S6"],"sexes":["F","M"],"schoolByGrade":{"S1":{"total":138,"F":81,"M":57},"S2":{"total":143,"F":69,"M":74},"S3":{"total":142,"F":73,"M":69},"S4":{"total":127,"F":52,"M":75},"S5":{"total":130,"F":60,"M":70},"S6":{"total":116,"F":59,"M":57}},"leaderRecords":[[1,0,2,0,280,"領袖生"],[1,0,2,0,115,"領袖生"],[1,0,2,0,304,"領袖生"],[1,0,2,0,303,"領袖生"],[1,0,2,0,284,"領袖生"],[1,0,2,0,379,"領袖生"],[1,0,2,0,176,"領袖生"],[1,0,2,0,43,"領袖生"],[1,0,3,0,476,"領袖生"],[1,0,3,0,162,"領袖生"],[1,0,3,1,287,"領袖生"],[1,0,3,0,5,"領袖生"],[1,0,3,0,185,"領袖生"],[1,0,3,0,271,"領袖生"],[1,0,3,0,154,"領袖生"],[1,0,3,0,333,"領袖生"],[1,0,4,0,51,"領袖生"],[1,0,4,0,488,"領袖生"],[1,0,4,0,11,"領袖生"],[1,0,4,0,299,"領袖生"],[1,0,4,0,435,"領袖生"],[1,0,4,1,481,"領袖生"],[1,0,4,1,387,"領袖生"],[1,0,4,0,474,"領袖生"],[1,0,4,1,168,"領袖生"],[1,0,4,0,257,"領袖生"],[1,0,4,0,201,"領袖生"],[1,0,4,0,134,"領袖生"],[1,0,4,0,141,"領袖生"],[1,0,4,1,412,"領袖生"],[2,0,4,0,230,"隊長 (Head)"],[2,0,4,0,12,"隊長 (Head)"],[2,0,4,0,467,"vice"],[2,0,3,0,246,"vice"],[2,0,4,1,253,"領袖生"],[2,0,4,0,59,"領袖生"],[2,0,4,0,100,"領袖生"],[2,0,3,0,0,"領袖生"],[2,0,3,1,490,"領袖生"],[2,0,3,0,448,"領袖生"],[2,0,3,0,318,"領袖生"],[2,0,3,0,9,"領袖生"],[2,0,3,1,98,"領袖生"],[2,0,1,0,235,"領袖生"],[2,0,1,0,493,"領袖生"],[0,0,4,1,236,"隊長"],[0,0,4,0,61,"隊長"],[0,0,4,1,348,"隊長"],[0,0,4,0,230,"副隊"],[0,0,3,0,334,"副隊"],[0,0,3,1,69,"副隊"],[0,0,3,1,220,"副隊"],[0,0,3,1,194,"副隊"],[0,0,2,0,303,"副隊"],[0,0,4,1,393,"第1組"],[0,0,4,1,293,"第1組"],[0,0,4,0,255,"第1組"],[0,0,3,0,325,"第2組"],[0,0,3,1,447,"第2組"],[0,0,3,1,344,"第2組"],[0,0,2,1,237,"第3組"],[0,0,2,0,145,"第3組"],[0,0,2,0,74,"第3組"],[0,0,2,0,151,"第4組"],[0,0,2,1,15,"第4組"],[0,0,2,1,383,"第4組"],[0,0,2,0,75,"第5組"],[0,0,2,0,269,"第5組"],[0,0,2,0,379,"第5組"],[0,0,2,0,57,"第6組"],[0,0,2,0,101,"第6組"],[0,0,2,0,198,"第6組"],[0,0,1,0,464,"第7組"],[0,0,2,1,77,"第7組"],[0,0,1,0,423,"第7組"],[0,0,1,0,127,"第8組"],[0,0,1,0,119,"第8組"],[0,0,1,0,361,"第8組"],[0,0,1,0,330,"第9組"],[0,0,1,0,444,"第9組"],[0,0,1,0,289,"第9組"],[0,0,1,0,429,"第10組"],[0,0,1,0,50,"第10組"],[0,0,1,0,497,"第10組"],[0,0,1,0,391,"第11組"],[0,0,1,0,274,"第11組"],[0,0,1,1,181,"第11組"],[0,0,2,1,68,"第12組"],[0,0,1,0,63,"第12組"],[0,0,1,0,278,"第12組"],[0,0,1,0,46,"第13組"],[0,0,1,1,373,"第13組"],[0,0,2,1,54,"第13組"],[0,0,1,1,234,"第14組"],[0,0,1,0,339,"第14組"],[0,0,1,1,301,"第14組"],[3,0,1,0,235,"大使"],[3,0,1,0,493,"大使"],[3,0,1,0,270,"大使"],[3,0,1,0,119,"大使"],[3,0,1,1,489,"大使"],[3,0,1,1,256,"大使"],[3,0,2,0,280,"大使"],[3,0,2,0,115,"大使"],[3,0,2,0,250,"大使"],[3,0,2,0,308,"大使"],[3,0,3,0,486,"大使"],[3,0,3,0,80,"大使"],[3,0,3,0,5,"大使"],[3,0,3,0,185,"大使"],[3,0,3,1,350,"大使"],[3,0,3,0,428,"大使"],[3,0,3,0,154,"大使"],[3,0,3,0,241,"大使"],[3,0,3,0,233,"大使"],[3,0,3,0,427,"大使"],[3,0,3,1,175,"大使"],[3,0,3,1,336,"大使"],[3,0,3,0,138,"大使"],[3,0,3,1,67,"大使"],[3,0,3,1,72,"大使"],[3,0,3,1,139,"大使"],[3,0,3,1,21,"大使"],[3,0,4,0,257,"大使"],[3,0,4,0,380,"大使"],[3,0,4,0,478,"大使"],[3,0,4,1,335,"大使"],[4,1,4,0,310,"學生會會長"],[4,1,4,1,199,"學生會內務副會長"],[4,1,4,1,355,"學生會外務副會長"],[4,1,4,0,259,"文書"],[4,1,4,1,387,"財政幹事"],[4,1,3,0,241,"福利幹事"],[4,1,3,0,334,"學術幹事"],[4,1,4,0,478,"宣傳幹事"],[4,1,2,0,304,"康樂幹事"],[4,1,3,0,233,"體育幹事"],[4,1,1,0,493,"宗教幹事"],[5,2,4,1,6,"社長"],[5,2,4,0,12,"副社長"],[5,2,4,1,352,"副社長"],[5,2,4,0,208,"副社長"],[5,2,3,0,48,"文書"],[5,2,4,0,59,"財政"],[5,2,2,0,284,"宣傳"],[5,2,3,0,216,"宣傳"],[5,2,3,0,154,"康樂"],[5,2,4,1,431,"康樂"],[5,2,3,0,5,"聯絡"],[5,2,2,1,237,"聯絡"],[5,2,2,1,451,"總務"],[5,2,2,0,426,"總務"],[5,2,2,0,183,"總務"],[6,2,4,0,259,"社長"],[6,2,4,0,369,"副社長"],[6,2,4,1,387,"副社長"],[6,2,4,0,201,"副社長"],[6,2,1,0,493,"文書"],[6,2,2,0,176,"文書"],[6,2,3,0,448,"財政"],[6,2,1,0,172,"宣傳"],[6,2,2,0,304,"總務"],[6,2,3,0,80,"總務"],[6,2,4,0,143,"康樂"],[6,2,2,1,400,"康樂"],[6,2,4,0,409,"聯絡"],[6,2,4,1,96,"聯絡"],[6,2,3,0,428,"聯絡"],[7,2,4,0,474,"社長"],[7,2,4,0,467,"副社長"],[7,2,3,0,318,"副社長"],[7,2,4,0,392,"副社長"],[7,2,3,1,287,"財政"],[7,2,3,1,406,"宣傳"],[7,2,3,0,462,"宣傳"],[7,2,3,0,16,"康樂"],[7,2,2,1,169,"康樂"],[7,2,1,0,479,"聯絡"],[7,2,2,0,64,"聯絡"],[7,2,2,0,115,"文書"],[7,2,2,0,245,"文書"],[7,2,1,1,338,"總務"],[7,2,2,0,414,"總務"],[8,2,4,0,495,"社長"],[8,2,3,1,220,"副社長"],[8,2,3,0,241,"副社長"],[8,2,4,1,449,"副社長"],[8,2,4,0,61,"文書"],[8,2,4,1,348,"財政"],[8,2,4,0,167,"宣傳"],[8,2,4,0,435,"宣傳"],[8,2,3,0,182,"康樂"],[8,2,3,0,195,"康樂"],[8,2,2,0,81,"聯絡"],[8,2,2,1,15,"聯絡"],[8,2,2,0,388,"總務"],[8,2,1,0,497,"總務"],[8,2,1,0,278,"總務"],[9,2,4,0,97,"社長"],[9,2,4,0,106,"副社長"],[9,2,3,0,233,"副社長"],[9,2,3,1,69,"副社長"],[9,2,4,0,437,"文書"],[9,2,4,0,488,"財政"],[9,2,3,0,315,"宣傳"],[9,2,3,0,271,"宣傳"],[9,2,3,0,461,"康樂"],[9,2,2,0,8,"康樂"],[9,2,2,0,303,"聯絡"],[9,2,1,0,391,"聯絡"],[9,2,1,0,326,"總務"],[9,2,1,0,289,"總務"],[9,2,1,1,228,"總務"],[10,2,4,0,113,"社長"],[10,2,4,1,396,"副社長"],[10,2,4,1,44,"副社長"],[10,2,3,0,341,"副社長"],[10,2,4,1,190,"文書"],[10,2,2,0,264,"財政"],[10,2,3,0,163,"宣傳"],[10,2,1,1,265,"宣傳"],[10,2,3,0,162,"康樂"],[10,2,2,0,345,"康樂"],[10,2,1,1,327,"聯絡"],[10,2,2,0,379,"聯絡"],[10,2,2,0,250,"總務"],[10,2,3,0,76,"總務"],[10,2,3,0,320,"總務"]],"ecaRecords":[[1,0,0,247],[1,0,0,281],[1,0,1,453],[1,0,1,347],[1,0,1,319],[1,0,0,248],[1,0,1,377],[1,1,1,311],[1,1,1,285],[1,1,1,292],[1,1,1,373],[1,1,1,29],[1,1,1,364],[1,2,0,227],[1,3,1,132],[1,3,1,490],[1,3,1,21],[1,4,1,335],[1,0,0,28],[1,0,0,370],[1,0,1,122],[1,0,1,321],[1,0,0,217],[1,1,0,493],[1,2,0,379],[1,2,0,426],[1,2,0,176],[1,2,0,388],[1,3,0,162],[1,3,-1,394],[1,4,0,467],[1,4,1,199],[0,0,1,56],[0,0,1,148],[0,0,1,166],[0,0,0,137],[0,0,0,2],[0,0,0,273],[0,1,0,423],[0,1,1,136],[0,1,1,52],[0,2,0,64],[0,2,1,422],[0,2,0,43],[0,2,1,450],[0,2,1,455],[0,2,1,105],[0,3,0,185],[0,3,0,341],[0,4,1,190],[2,0,0,202],[2,0,0,370],[2,0,0,472],[2,0,1,453],[2,0,1,374],[2,0,0,79],[2,0,0,19],[2,0,0,17],[2,1,0,127],[2,1,0,203],[2,1,0,200],[2,1,0,459],[2,1,0,279],[2,1,0,23],[2,1,1,38],[2,1,0,330],[2,1,1,395],[2,1,1,244],[2,1,0,298],[2,1,1,147],[2,2,0,280],[2,2,0,115],[2,2,0,304],[2,2,0,284],[2,2,0,264],[2,2,0,8],[2,2,0,410],[2,2,1,77],[2,3,0,484],[2,3,0,271],[2,4,0,254],[2,4,0,257],[2,4,0,134],[2,4,0,51],[2,4,0,488],[2,4,0,299],[2,4,0,435],[2,4,0,12],[2,4,0,178],[2,4,0,324],[4,0,0,281],[4,0,0,372],[4,0,0,309],[4,0,0,121],[4,0,0,407],[4,0,0,133],[4,0,0,365],[4,0,0,430],[4,0,0,454],[4,0,0,186],[4,0,0,30],[4,0,0,116],[4,0,0,411],[4,0,0,475],[4,0,0,359],[4,1,0,444],[4,1,0,119],[4,1,0,36],[4,1,0,440],[4,1,0,289],[4,1,0,123],[4,1,0,78],[4,1,0,117],[4,1,0,131],[4,1,0,429],[4,2,0,193],[4,2,0,245],[4,2,0,142],[4,2,0,43],[4,2,0,249],[4,2,0,290],[4,2,0,156],[4,2,0,345],[4,3,0,318],[4,3,0,152],[4,3,0,334],[4,3,0,461],[4,4,0,141],[4,4,0,353],[2,0,0,398],[2,0,0,28],[2,0,1,368],[2,0,1,263],[2,0,0,212],[2,0,0,153],[2,1,0,200],[2,1,1,323],[2,1,0,158],[2,1,1,71],[2,1,1,244],[2,1,0,480],[2,1,0,278],[2,1,0,63],[2,1,1,234],[2,2,0,156],[2,2,1,297],[2,2,1,261],[2,2,0,205],[2,2,1,77],[2,3,1,445],[2,4,0,218],[0,0,0,317],[0,0,0,192],[0,0,0,19],[0,0,0,171],[0,0,0,17],[0,1,0,207],[0,1,0,172],[0,1,0,274],[0,1,0,429],[0,1,0,312],[0,2,0,473],[0,2,0,303],[0,2,0,34],[0,3,0,315],[0,3,0,384],[0,3,0,241],[0,3,0,233],[0,3,0,157],[0,4,0,167],[0,4,0,61],[0,4,0,97],[0,4,0,495],[0,4,0,437],[0,4,0,259],[0,5,0,221],[6,0,0,135],[6,0,0,404],[6,0,0,425],[6,0,1,128],[6,0,0,372],[6,0,0,309],[6,0,0,277],[6,0,0,371],[6,0,0,133],[6,0,1,99],[6,0,1,62],[6,0,0,403],[6,0,0,30],[6,0,0,161],[6,0,0,482],[6,0,0,24],[6,0,0,116],[6,0,0,262],[6,0,0,173],[6,0,0,359],[6,0,0,458],[6,0,1,337],[6,0,1,144],[6,1,1,184],[6,1,0,50],[6,1,1,373],[6,1,1,147],[6,1,0,206],[6,1,0,479],[6,2,0,103],[6,2,0,460],[6,2,0,57],[6,3,0,182],[6,4,1,187],[4,0,1,319],[4,0,0,273],[4,2,0,342],[4,3,0,150],[5,0,1,94],[5,0,1,210],[5,0,1,56],[5,0,1,366],[5,0,0,483],[5,0,1,415],[5,0,1,130],[5,1,1,470],[5,1,1,390],[5,1,1,438],[5,1,1,29],[5,2,1,422],[5,2,1,40],[5,2,1,455],[5,3,1,302],[5,3,1,445],[5,3,1,441],[4,0,0,283],[4,0,0,340],[4,0,1,319],[4,0,0,82],[4,0,0,273],[4,0,1,224],[4,1,0,469],[4,1,1,102],[4,2,1,15],[4,2,0,126],[4,2,1,112],[4,2,0,342],[4,2,0,345],[4,2,1,451],[4,3,0,195],[4,3,0,216],[4,4,0,222],[4,4,0,113],[4,4,0,59],[4,4,0,282],[4,4,0,61],[4,4,0,141],[4,4,1,442],[4,4,1,236],[4,4,1,412],[3,4,1,180],[3,4,1,120],[1,0,0,149],[1,0,0,496],[1,0,0,258],[1,0,0,283],[1,0,0,471],[1,0,1,148],[1,0,1,419],[1,0,1,99],[1,0,1,434],[1,0,1,155],[1,0,0,403],[1,0,0,243],[1,0,1,196],[1,0,0,153],[1,1,1,489],[1,1,0,158],[1,1,0,124],[1,2,1,433],[1,2,1,399],[1,2,0,242],[1,0,0,149],[1,0,1,20],[1,1,0,127],[1,1,0,361],[1,1,1,265],[1,1,1,267],[1,1,0,339],[1,1,1,362],[1,1,1,83],[1,4,1,96],[1,4,1,335],[1,0,0,365],[1,0,1,354],[1,0,0,118],[1,1,0,351],[1,0,1,122],[1,0,1,368],[1,0,1,111],[1,0,1,160],[1,0,1,174],[1,0,1,20],[1,0,1,188],[1,0,1,337],[1,0,1,144],[1,1,0,402],[1,1,1,26],[1,2,0,456],[1,2,1,376],[1,2,1,49],[1,2,1,31],[1,2,1,27],[1,3,0,486],[1,3,0,18],[1,3,0,185],[1,4,1,180],[1,4,1,213],[3,0,0,90],[3,0,0,47],[3,0,0,407],[3,0,0,457],[3,0,0,322],[3,1,0,444],[3,1,0,288],[3,1,0,276],[3,1,0,140],[3,1,0,381],[3,2,0,260],[3,2,0,101],[3,2,0,60],[3,3,0,320],[3,3,0,76],[3,3,0,163],[0,0,0,82],[0,0,0,10],[0,0,1,174],[0,0,1,263],[0,0,0,85],[0,0,1,211],[0,1,1,489],[0,1,1,71],[0,1,1,89],[0,1,1,266],[0,2,1,15],[0,2,0,151],[0,2,0,183],[0,2,0,414],[0,2,1,54],[0,3,1,401],[0,3,1,287],[0,3,1,305],[0,3,1,417],[0,3,1,328],[0,4,1,6],[0,4,1,66],[0,0,1,33],[0,0,1,104],[0,0,1,73],[0,0,1,170],[0,1,1,329],[0,1,1,466],[0,1,1,32],[0,1,1,358],[0,1,1,87],[0,1,1,234],[0,2,1,237],[0,2,1,451],[0,2,1,360],[0,3,1,220],[0,4,1,44],[0,4,1,387],[0,5,1,252],[0,0,1,491],[0,0,1,128],[0,0,1,231],[0,0,1,209],[0,0,1,375],[0,0,1,114],[0,0,1,224],[0,0,1,191],[0,0,1,165],[0,0,1,389],[0,1,1,184],[0,1,1,367],[0,1,1,338],[0,1,1,4],[0,1,1,327],[0,1,1,463],[0,1,1,343],[0,1,1,45],[0,2,1,385],[0,2,1,356],[0,2,1,107],[0,3,1,1],[0,3,1,22],[0,3,1,447],[0,3,1,91],[0,3,1,436],[0,3,1,58],[0,4,1,223],[0,4,1,42],[0,4,1,396],[0,4,1,348],[0,4,1,349],[0,4,1,421],[0,4,1,110],[0,4,1,295],[1,0,1,363],[1,1,1,382],[1,1,1,3],[1,1,0,326],[1,2,0,269],[1,2,0,88],[1,3,0,325],[1,4,0,222],[1,4,0,113],[0,0,1,196],[0,1,0,464],[0,1,1,228],[0,1,1,95],[0,1,0,125],[0,1,1,357],[0,1,1,181],[0,1,0,226],[0,1,0,487],[0,2,0,304],[0,2,1,40],[0,2,1,400],[0,2,1,420],[0,2,0,14],[0,3,1,197],[0,3,1,175],[0,3,1,67],[1,0,0,471],[1,0,0,371],[1,0,0,407],[1,0,0,365],[1,0,1,291],[1,0,1,375],[1,0,1,155],[1,1,0,288],[1,1,1,87],[1,1,1,215],[1,2,0,227],[1,2,0,249],[3,0,0,372],[3,0,0,108],[3,0,0,331],[3,0,0,296],[3,0,1,55],[3,1,0,402],[3,1,0,65],[3,1,1,89],[3,1,0,117],[3,1,0,408],[3,1,0,274],[3,1,1,316],[3,2,0,37],[3,2,1,93],[3,2,0,286],[3,2,1,77],[3,3,1,424],[3,3,0,476],[3,3,1,232],[3,3,0,48],[3,3,0,246],[3,4,1,25],[3,4,1,397],[1,2,0,269],[1,2,0,75],[1,2,1,443],[1,2,1,35],[1,3,0,182],[0,0,1,231],[0,0,1,434],[0,0,1,73],[0,0,1,165],[0,1,1,71],[0,1,1,338],[0,1,1,327],[0,2,1,356],[0,3,0,484],[0,3,1,22],[0,3,1,219],[0,3,1,287],[0,3,1,436],[0,3,0,461],[0,3,1,406],[0,3,1,69],[0,4,1,396],[0,4,0,229],[0,4,0,97],[0,4,0,495],[0,4,0,437],[0,4,1,387],[0,4,1,96],[0,4,1,6],[0,4,1,120],[0,0,1,291],[0,0,1,62],[0,0,1,177],[0,0,1,146],[0,1,1,492],[0,1,1,477],[0,1,1,239],[0,1,1,251],[0,1,1,485],[0,1,1,364],[0,2,1,225],[0,2,1,39],[0,2,1,307],[0,2,1,169],[0,3,-1,84],[0,3,1,232],[0,3,1,92],[0,3,1,406],[0,3,1,70],[0,4,1,378],[0,4,1,129],[0,4,1,240],[0,4,1,418],[0,4,1,306],[0,4,1,272],[0,0,0,300],[0,0,0,268],[0,0,0,189],[0,0,1,332],[0,0,0,137],[0,0,0,294],[0,0,1,188],[0,1,0,53],[0,1,1,452],[0,1,0,408],[0,2,0,142],[0,3,1,214],[0,3,0,333],[0,3,1,41],[3,0,0,202],[3,0,0,472],[3,0,0,109],[3,0,0,331],[3,0,0,468],[3,0,0,275],[3,0,0,164],[3,1,1,102],[3,1,1,204],[3,2,0,494],[3,2,0,413],[3,3,0,416],[3,3,0,427],[3,3,0,138],[3,3,0,325],[4,0,0,238],[4,0,0,405],[4,2,0,145],[3,0,0,432],[3,0,0,7],[3,0,1,179],[3,0,1,86],[3,1,1,265],[3,1,1,95],[3,1,0,53],[3,1,0,13],[3,1,0,497],[3,1,0,346],[3,1,0,206],[3,2,0,456],[3,2,0,37],[3,2,0,494],[1,0,0,439],[1,0,0,386],[1,0,0,90],[1,0,0,217],[1,0,0,457],[1,0,0,405],[1,0,0,314],[1,1,0,276],[1,1,1,215],[1,1,1,446],[1,1,1,465],[1,2,0,313],[1,2,1,159]]}</script>
+  <script>
+    const GRADE_COLORS = ["#1e3a8a", "#2563eb", "#0ea5e9", "#10b981", "#f59e0b", "#ef4444"];
+    const CAT_BADGE = {
+      "領袖生／大使": ["b-lead", "領袖生／大使"],
+      "學生會": ["b-su", "學生會"],
+      "六社幹事": ["b-house", "六社幹事"]
+    };
+
+    let DATA = null;
+    const state = {
+      selectedGrades: new Set(),
+      selectedSex: "ALL", // "ALL" | "0" (F) | "1" (M)
+      selectedOrgCats: new Set(),
+      gradeChartMode: "stacked" // "stacked" | "headcount"
+    };
+    const charts = {};
+
+    async function loadData() {
+      try {
+        const resp = await fetch("./leaders_data.json");
+        if (resp.ok) DATA = await resp.json();
+        else throw new Error("fetch non-ok");
+      } catch (e) {
+        DATA = JSON.parse(document.getElementById("embedded-leaders-data").textContent);
+      }
+      initControls();
+      render();
+    }
+
+    function initControls() {
+      // Grade pills
+      const gWrap = document.getElementById("gradePills");
+      gWrap.innerHTML = "";
+      const gAll = makePill("全部年級", true, () => { state.selectedGrades.clear(); syncPills(); render(); });
+      gAll.dataset.all = "1";
+      gWrap.appendChild(gAll);
+
+      const gJr = makePill("初中 (S1–S3)", false, () => { state.selectedGrades = new Set([0,1,2]); syncPills(); render(); }, true);
+      gJr.dataset.preset = "jr";
+      gWrap.appendChild(gJr);
+
+      const gSr = makePill("高中 (S4–S6)", false, () => { state.selectedGrades = new Set([3,4,5]); syncPills(); render(); }, true);
+      gSr.dataset.preset = "sr";
+      gWrap.appendChild(gSr);
+
+      DATA.grades.forEach((g, idx) => {
+        const p = makePill(g, false, () => toggleSet(state.selectedGrades, idx));
+        p.dataset.idx = idx;
+        gWrap.appendChild(p);
+      });
+
+      // Sex pills
+      const sWrap = document.getElementById("sexPills");
+      sWrap.innerHTML = "";
+      [["ALL", "全部性別"], ["0", "女 (F)"], ["1", "男 (M)"]].forEach(([k, lbl]) => {
+        const p = makePill(lbl, state.selectedSex === k, () => { state.selectedSex = k; syncPills(); render(); });
+        p.dataset.key = k;
+        sWrap.appendChild(p);
+      });
+
+      // OrgCat pills
+      const oWrap = document.getElementById("orgCatPills");
+      oWrap.innerHTML = "";
+      const oAll = makePill("全部領袖類別", true, () => { state.selectedOrgCats.clear(); syncPills(); render(); });
+      oAll.dataset.all = "1";
+      oWrap.appendChild(oAll);
+      DATA.orgCats.forEach((c, idx) => {
+        const p = makePill(c, false, () => toggleSet(state.selectedOrgCats, idx));
+        p.dataset.idx = idx;
+        oWrap.appendChild(p);
+      });
+
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        state.selectedGrades.clear();
+        state.selectedSex = "ALL";
+        state.selectedOrgCats.clear();
+        syncPills();
+        render();
+      });
+
+      document.querySelectorAll("#gradeChartMode .metric-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#gradeChartMode .metric-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.gradeChartMode = btn.dataset.mode;
+          renderCharts();
+        });
+      });
+    }
+
+    function makePill(text, active, onClick, isPreset = false) {
+      const btn = document.createElement("button");
+      btn.className = "pill" + (isPreset ? " preset" : "") + (active ? " active" : "");
+      btn.textContent = text;
+      btn.addEventListener("click", onClick);
+      return btn;
+    }
+
+    function toggleSet(set, idx) {
+      if (set.has(idx)) set.delete(idx);
+      else set.add(idx);
+      syncPills();
+      render();
+    }
+
+    function syncPills() {
+      document.querySelectorAll("#gradePills .pill").forEach(p => {
+        if (p.dataset.all) p.classList.toggle("active", state.selectedGrades.size === 0);
+        else if (p.dataset.preset === "jr") p.classList.toggle("active", state.selectedGrades.size === 3 && [0,1,2].every(x => state.selectedGrades.has(x)));
+        else if (p.dataset.preset === "sr") p.classList.toggle("active", state.selectedGrades.size === 3 && [3,4,5].every(x => state.selectedGrades.has(x)));
+        else p.classList.toggle("active", state.selectedGrades.has(Number(p.dataset.idx)));
+      });
+      document.querySelectorAll("#sexPills .pill").forEach(p => {
+        p.classList.toggle("active", p.dataset.key === state.selectedSex);
+      });
+      document.querySelectorAll("#orgCatPills .pill").forEach(p => {
+        if (p.dataset.all) p.classList.toggle("active", state.selectedOrgCats.size === 0);
+        else p.classList.toggle("active", state.selectedOrgCats.has(Number(p.dataset.idx)));
+      });
+    }
+
+    function getActive(set, len) {
+      return set.size === 0 ? Array.from({ length: len }, (_, i) => i) : Array.from(set).sort((a, b) => a - b);
+    }
+
+    let computed = null;
+
+    function compute() {
+      const gList = getActive(state.selectedGrades, DATA.grades.length);
+      const oCatList = getActive(state.selectedOrgCats, DATA.orgCats.length);
+      const gSet = new Set(gList);
+      const oCatSet = new Set(oCatList);
+      const sexFilter = state.selectedSex === "ALL" ? null : Number(state.selectedSex);
+
+      // School enrollment in selected slice
+      let schoolTotal = 0;
+      const schoolByGrade = new Array(6).fill(0);
+      gList.forEach(gi => {
+        const gName = DATA.grades[gi];
+        const obj = DATA.schoolByGrade[gName];
+        const cnt = sexFilter === null ? obj.total : (sexFilter === 0 ? obj.F : obj.M);
+        schoolByGrade[gi] = cnt;
+        schoolTotal += cnt;
+      });
+
+      // Leader records filtered
+      const leadRecs = DATA.leaderRecords.filter(r =>
+        gSet.has(r[2]) && oCatSet.has(r[1]) && (sexFilter === null || r[3] === sexFilter)
+      );
+      // ECA records filtered (by grade and sex; note ECA doesn't filter by orgCat)
+      const ecaRecs = DATA.ecaRecords.filter(r =>
+        gSet.has(r[1]) && (sexFilter === null || r[2] === sexFilter)
+      );
+
+      const leadUids = new Set(leadRecs.map(r => r[4]));
+      const ecaUids = new Set(ecaRecs.map(r => r[3]));
+      const bothUids = new Set([...leadUids].filter(u => ecaUids.has(u)));
+      const combinedUids = new Set([...leadUids, ...ecaUids]);
+
+      const leadFreq = new Map();
+      leadRecs.forEach(r => leadFreq.set(r[4], (leadFreq.get(r[4]) || 0) + 1));
+      let multiRoleCount = 0;
+      leadFreq.forEach(v => { if (v >= 2) multiRoleCount++; });
+
+      // Per grade stats
+      const gradeStats = DATA.grades.map((g, gi) => {
+        const gLead = leadRecs.filter(r => r[2] === gi);
+        const gEca = ecaRecs.filter(r => r[1] === gi);
+        const gLeadU = new Set(gLead.map(r => r[4]));
+        const gEcaU = new Set(gEca.map(r => r[3]));
+        const gBothU = new Set([...gLeadU].filter(u => gEcaU.has(u)));
+        const gCombU = new Set([...gLeadU, ...gEcaU]);
+        const enroll = schoolByGrade[gi];
+        return {
+          grade: g,
+          enroll,
+          ecaRec: gEca.length,
+          ecaU: gEcaU.size,
+          leadRec: gLead.length,
+          leadU: gLeadU.size,
+          bothU: gBothU.size,
+          onlyEcaU: gEcaU.size - gBothU.size,
+          onlyLeadU: gLeadU.size - gBothU.size,
+          combRec: gEca.length + gLead.length,
+          combU: gCombU.size,
+          uninvolved: Math.max(0, enroll - gCombU.size),
+          covPct: enroll > 0 ? (gCombU.size / enroll) * 100 : 0
+        };
+      });
+
+      // Per org stats
+      const orgStats = DATA.orgs.map((o, oi) => {
+        const recs = leadRecs.filter(r => r[0] === oi);
+        const fCnt = recs.filter(r => r[3] === 0).length;
+        const mCnt = recs.filter(r => r[3] === 1).length;
+        const byGrade = [0,1,2,3,4,5].map(gi => recs.filter(r => r[2] === gi).length);
+        const uids = new Set(recs.map(r => r[4]));
+        const alsoEca = [...uids].filter(u => ecaUids.has(u)).length;
+        return {
+          name: o.name,
+          cat: DATA.orgCats[o.catIdx],
+          catIdx: o.catIdx,
+          total: recs.length,
+          fCnt, mCnt,
+          byGrade,
+          alsoEca
+        };
+      }).filter(x => oCatSet.has(x.catIdx));
+
+      return {
+        gList, schoolTotal,
+        leadRecCount: leadRecs.length,
+        leadUniqueCount: leadUids.size,
+        multiRoleCount,
+        ecaRecCount: ecaRecs.length,
+        ecaUniqueCount: ecaUids.size,
+        bothCount: bothUids.size,
+        onlyEcaCount: ecaUids.size - bothUids.size,
+        onlyLeadCount: leadUids.size - bothUids.size,
+        combinedCount: combinedUids.size,
+        uninvolvedCount: Math.max(0, schoolTotal - combinedUids.size),
+        gradeStats,
+        orgStats
+      };
+    }
+
+    function render() {
+      computed = compute();
+      renderKPIs();
+      renderCharts();
+      renderTables();
+    }
+
+    function renderKPIs() {
+      const c = computed;
+      const covPct = c.schoolTotal > 0 ? ((c.combinedCount / c.schoolTotal) * 100).toFixed(1) : "0.0";
+      document.getElementById("kpiCombinedVal").textContent = `${c.combinedCount} 人`;
+      document.getElementById("kpiCombinedSub").textContent = `全校覆蓋率 ${covPct}%（${c.combinedCount} / ${c.schoolTotal} 人）｜合計 ${c.ecaRecCount + c.leadRecCount} 參與人次`;
+
+      const leadCov = c.schoolTotal > 0 ? ((c.leadUniqueCount / c.schoolTotal) * 100).toFixed(1) : "0.0";
+      document.getElementById("kpiLeaderVal").textContent = `${c.leadUniqueCount} 人`;
+      document.getElementById("kpiLeaderSub").textContent = `共 ${c.leadRecCount} 個職位人次（佔該群體 ${leadCov}%）｜${c.multiRoleCount} 人兼任多職`;
+
+      const ecaCov = c.schoolTotal > 0 ? ((c.ecaUniqueCount / c.schoolTotal) * 100).toFixed(1) : "0.0";
+      document.getElementById("kpiEcaVal").textContent = `${c.ecaUniqueCount} 人`;
+      document.getElementById("kpiEcaSub").textContent = `共 ${c.ecaRecCount} 參與人次（佔該群體 ${ecaCov}%）`;
+
+      const bothOfLead = c.leadUniqueCount > 0 ? ((c.bothCount / c.leadUniqueCount) * 100).toFixed(1) : "0.0";
+      document.getElementById("kpiBothVal").textContent = `${c.bothCount} 人`;
+      document.getElementById("kpiBothSub").textContent = `佔領袖學生 ${bothOfLead}% 同時參加恆常課外活動`;
+    }
+
+    function destroyChart(id) {
+      if (charts[id]) { charts[id].destroy(); delete charts[id]; }
+    }
+
+    function renderCharts() {
+      const c = computed;
+      const activeGrades = c.gList.map(gi => c.gradeStats[gi]);
+
+      // 1. Combined Grade Chart
+      destroyChart("combinedGrade");
+      if (state.gradeChartMode === "stacked") {
+        charts.combinedGrade = new Chart(document.getElementById("combinedGradeChart"), {
+          type: "bar",
+          data: {
+            labels: activeGrades.map(g => `${g.grade} (${g.covPct.toFixed(1)}%)`),
+            datasets: [
+              { label: "雙棲參與 (ECA＋領袖)", data: activeGrades.map(g => g.bothU), backgroundColor: "#7c3aed" },
+              { label: "僅參與恆常 ECA", data: activeGrades.map(g => g.onlyEcaU), backgroundColor: "#2563eb" },
+              { label: "僅參與領袖訓練", data: activeGrades.map(g => g.onlyLeadU), backgroundColor: "#0f766e" },
+              { label: "暫未參與", data: activeGrades.map(g => g.uninvolved), backgroundColor: "#e2e8f0" }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: "bottom" }, tooltip: { mode: "index", intersect: false } },
+            scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } }
+          }
+        });
+      } else {
+        charts.combinedGrade = new Chart(document.getElementById("combinedGradeChart"), {
+          type: "bar",
+          data: {
+            labels: activeGrades.map(g => g.grade),
+            datasets: [
+              { label: "恆常 ECA 人次", data: activeGrades.map(g => g.ecaRec), backgroundColor: "#2563eb", borderRadius: 4 },
+              { label: "領袖訓練職位人次", data: activeGrades.map(g => g.leadRec), backgroundColor: "#0f766e", borderRadius: 4 },
+              { label: "整合總人次 (ECA+領袖)", data: activeGrades.map(g => g.combRec), backgroundColor: "#f59e0b", borderRadius: 4 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: "bottom" }, tooltip: { mode: "index", intersect: false } },
+            scales: { y: { beginAtZero: true } }
+          }
+        });
+      }
+
+      // 2. Venn-like Doughnut
+      const tot = c.schoolTotal || 1;
+      destroyChart("venn");
+      charts.venn = new Chart(document.getElementById("vennDoughnutChart"), {
+        type: "doughnut",
+        data: {
+          labels: [
+            `雙棲參與 (ECA＋領袖) ${(c.bothCount / tot * 100).toFixed(1)}%`,
+            `僅參與恆常 ECA ${(c.onlyEcaCount / tot * 100).toFixed(1)}%`,
+            `僅參與領袖訓練 ${(c.onlyLeadCount / tot * 100).toFixed(1)}%`,
+            `暫未參與 ${(c.uninvolvedCount / tot * 100).toFixed(1)}%`
+          ],
+          datasets: [{
+            data: [c.bothCount, c.onlyEcaCount, c.onlyLeadCount, c.uninvolvedCount],
+            backgroundColor: ["#7c3aed", "#2563eb", "#0f766e", "#cbd5e1"],
+            borderWidth: 2,
+            borderColor: "#fff"
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "right" } }
+        }
+      });
+
+      // 3. Org Sex Chart
+      destroyChart("orgSex");
+      const orgSorted = [...c.orgStats].sort((a, b) => b.total - a.total);
+      charts.orgSex = new Chart(document.getElementById("orgSexChart"), {
+        type: "bar",
+        data: {
+          labels: orgSorted.map(o => o.name),
+          datasets: [
+            { label: "女 (F)", data: orgSorted.map(o => o.fCnt), backgroundColor: "#ec4899" },
+            { label: "男 (M)", data: orgSorted.map(o => o.mCnt), backgroundColor: "#2563eb" }
+          ]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "top" }, tooltip: { mode: "index", intersect: false } },
+          scales: { x: { stacked: true, beginAtZero: true }, y: { stacked: true } }
+        }
+      });
+
+      // 4. Org Grade Stacked Chart
+      destroyChart("orgGrade");
+      charts.orgGrade = new Chart(document.getElementById("orgGradeChart"), {
+        type: "bar",
+        data: {
+          labels: orgSorted.map(o => o.name),
+          datasets: DATA.grades.map((g, gi) => ({
+            label: g,
+            data: orgSorted.map(o => o.byGrade[gi]),
+            backgroundColor: GRADE_COLORS[gi]
+          }))
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "top" }, tooltip: { mode: "index", intersect: false } },
+          scales: { x: { stacked: true, beginAtZero: true }, y: { stacked: true } }
+        }
+      });
+    }
+
+    function renderTables() {
+      const c = computed;
+      const activeGrades = c.gList.map(gi => c.gradeStats[gi]);
+
+      // Grade Table
+      const gBody = document.getElementById("gradeTableBody");
+      gBody.innerHTML = activeGrades.map(g => `<tr>
+        <td class="center"><strong>${g.grade}</strong></td>
+        <td class="num">${g.enroll}</td>
+        <td class="num">${g.ecaRec}</td>
+        <td class="num">${g.ecaU}</td>
+        <td class="num">${g.leadRec}</td>
+        <td class="num">${g.leadU}</td>
+        <td class="num" style="color:#7c3aed;font-weight:700;">${g.bothU}</td>
+        <td class="num"><strong>${g.combRec}</strong></td>
+        <td class="num" style="color:#0f766e;font-weight:800;">${g.combU}</td>
+        <td class="num"><strong>${g.covPct.toFixed(1)}%</strong></td>
+      </tr>`).join("");
+
+      const gFoot = document.getElementById("gradeTableFoot");
+      const totCov = c.schoolTotal > 0 ? (c.combinedCount / c.schoolTotal * 100).toFixed(1) : "0.0";
+      gFoot.innerHTML = `<tr>
+        <td class="center">合計</td>
+        <td class="num">${c.schoolTotal}</td>
+        <td class="num">${c.ecaRecCount}</td>
+        <td class="num">${c.ecaUniqueCount}</td>
+        <td class="num">${c.leadRecCount}</td>
+        <td class="num">${c.leadUniqueCount}</td>
+        <td class="num" style="color:#7c3aed;">${c.bothCount}</td>
+        <td class="num">${c.ecaRecCount + c.leadRecCount}</td>
+        <td class="num" style="color:#0f766e;">${c.combinedCount}</td>
+        <td class="num">${totCov}%</td>
+      </tr>`;
+
+      // Org Table
+      const oBody = document.getElementById("orgTableBody");
+      oBody.innerHTML = c.orgStats.map(o => {
+        const [bCls, bTxt] = CAT_BADGE[o.cat] || ["b-lead", o.cat];
+        const fPct = o.total > 0 ? (o.fCnt / o.total * 100).toFixed(1) + "%" : "—";
+        return `<tr>
+          <td><strong>${o.name}</strong></td>
+          <td class="center"><span class="badge ${bCls}">${bTxt}</span></td>
+          <td class="num"><strong>${o.total}</strong></td>
+          <td class="num">${o.fCnt}</td>
+          <td class="num">${o.mCnt}</td>
+          <td class="num">${fPct}</td>
+          ${o.byGrade.map(v => `<td class="num ${v === 0 ? "muted" : ""}">${v}</td>`).join("")}
+          <td class="num" style="color:#7c3aed;font-weight:700;">${o.alsoEca}</td>
+        </tr>`;
+      }).join("");
+
+      const sumTotal = c.orgStats.reduce((a, o) => a + o.total, 0);
+      const sumF = c.orgStats.reduce((a, o) => a + o.fCnt, 0);
+      const sumM = c.orgStats.reduce((a, o) => a + o.mCnt, 0);
+      const sumGrades = [0,1,2,3,4,5].map(gi => c.orgStats.reduce((a, o) => a + o.byGrade[gi], 0));
+      document.getElementById("orgTableFoot").innerHTML = `<tr>
+        <td class="center">職位合計（去重 ${c.leadUniqueCount} 人）</td>
+        <td class="center">—</td>
+        <td class="num">${sumTotal}</td>
+        <td class="num">${sumF}</td>
+        <td class="num">${sumM}</td>
+        <td class="num">${sumTotal > 0 ? (sumF / sumTotal * 100).toFixed(1) + "%" : "—"}</td>
+        ${sumGrades.map(v => `<td class="num">${v}</td>`).join("")}
+        <td class="num" style="color:#7c3aed;">${c.bothCount}（去重）</td>
+      </tr>`;
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
