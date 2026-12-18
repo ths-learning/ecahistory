@@ -444,9 +444,14 @@
             <h2 class="card-title" id="clubChartTitle">26-27 活動表現對比</h2>
             <div class="card-subtitle" id="clubChartSub">可切換檢視「26-27 規模排行」或「較主對照年升跌幅度」</div>
           </div>
-          <div class="metric-toggle" id="clubChartMode">
-            <button class="metric-btn active" data-mode="top">26-27 規模排行</button>
-            <button class="metric-btn" data-mode="movers">較對照年升跌榜</button>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <label id="excludeNewTopWrap" style="display:inline-flex;align-items:center;gap:5px;font-size:0.8rem;color:#475569;font-weight:600;cursor:pointer;background:#f1f5f9;padding:5px 10px;border-radius:8px;">
+              <input type="checkbox" id="excludeNewTop" checked /> 不含新設活動
+            </label>
+            <div class="metric-toggle" id="clubChartMode">
+              <button class="metric-btn active" data-mode="top">26-27 規模排行</button>
+              <button class="metric-btn" data-mode="movers">較對照年升跌榜</button>
+            </div>
           </div>
         </div>
         <div class="chart-box-tall"><canvas id="clubCompareChart"></canvas></div>
@@ -609,8 +614,13 @@
           document.querySelectorAll("#clubChartMode .metric-btn").forEach(b => b.classList.remove("active"));
           btn.classList.add("active");
           state.clubChartMode = btn.dataset.mode;
+          document.getElementById("excludeNewTopWrap").style.display = state.clubChartMode === "top" ? "inline-flex" : "none";
           renderCharts();
         });
+      });
+
+      document.getElementById("excludeNewTop").addEventListener("change", () => {
+        renderCharts();
       });
 
       document.getElementById("resetBtn").addEventListener("click", () => {
@@ -1024,9 +1034,12 @@
 
       destroyChart("clubCompare");
       if (state.clubChartMode === "top") {
+        const excludeNew = document.getElementById("excludeNewTop")?.checked ?? true;
         document.getElementById("clubChartTitle").textContent = `26-27 活動規模排行（Top 15）vs ${cmpTitleText}`;
-        document.getElementById("clubChartSub").textContent = `深藍為 26-27 實際規模，並同時並列所選對照年份數據`;
-        const top15 = clubItems.filter(x => x.vb > 0).sort((a, b) => b.vb - a.vb).slice(0, 15);
+        document.getElementById("clubChartSub").textContent = excludeNew
+          ? `深藍為 26-27 實際規模（已排除 ${prim.shortLabel} 未開辦之新設／復辦活動），並並列所選對照年份數據`
+          : `深藍為 26-27 實際規模，並同時並列所選對照年份數據`;
+        const top15 = clubItems.filter(x => x.vb > 0 && (!excludeNew || x.vcPrim > 0)).sort((a, b) => b.vb - a.vb).slice(0, 15);
         const topDatasets = [
           { label: `26-27 (${unitLbl})`, data: top15.map(x => x.vb), backgroundColor: "#1d4ed8", borderRadius: 4 },
           ...targets.map(t => ({
