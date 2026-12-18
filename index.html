@@ -331,12 +331,12 @@
           <h1>2026-2027 課外活動年度數據與跨年對比儀表板</h1>
           <p>以 26-27 最新學年為核心基準，支援同時選擇多個過往學年或歷年平均進行多維橫向對比</p>
         </div>
-        <div class="privacy-badge">✔ 已去識別化處理（不含任何學生姓名或帳號）</div>
+        <div class="privacy-badge">✔ 不含任何學生個人資料</div>
       </div>
       <nav class="nav-tabs">
-        <a class="nav-tab" href="./highlights.html">✨ 26-27 年度重點簡報</a>
-        <a class="nav-tab active" href="./index.html">📊 恆常課外活動跨年對比 (19-20 至 26-27)</a>
-        <a class="nav-tab" href="./leaders.html">🏅 26-27 領袖訓練與全校參與整合統計</a>
+        <a class="nav-tab" href="./highlights.html">✨ 26-27 重點概覽</a>
+        <a class="nav-tab active" href="./index.html">📊 課外活動跨年比較</a>
+        <a class="nav-tab" href="./leaders.html">🏅 領袖訓練及全校統計</a>
       </nav>
     </div>
   </header>
@@ -469,11 +469,11 @@
         </select>
         <select id="statusFilter" class="select-input">
           <option value="ALL">全部對比狀態（依主對照年）</option>
-          <option value="新開辦">★ 26-27 新開辦／復辦</option>
-          <option value="明顯擴張">▲ 較主對照年擴張 (≥+15%)</option>
+          <option value="新開辦">★ 26-27 新設／復辦</option>
+          <option value="明顯擴張">▲ 較主對照年增加 (≥+15%)</option>
           <option value="規模相若">● 較主對照年相若 (±15%內)</option>
-          <option value="明顯縮減">▼ 較主對照年縮減 (≤-15%)</option>
-          <option value="26-27停開">✖ 主對照年有辦但 26-27 停開</option>
+          <option value="明顯縮減">▼ 較主對照年減少 (≤-15%)</option>
+          <option value="26-27停開">✖ 26-27 停辦</option>
         </select>
         <span id="tableCountInfo" style="font-size:0.84rem;color:var(--muted);margin-left:auto;"></span>
       </div>
@@ -1075,12 +1075,12 @@
     }
 
     function getStatusInfo(vb, vc) {
-      if (vb === 0 && vc === 0) return ["b-none", "兩期皆未開", "未開"];
-      if (vb === 0 && vc > 0) return ["b-stop", "✖ 26-27 停開", "26-27停開"];
-      if (vb > 0 && vc === 0) return ["b-new", "★ 新開辦／復辦", "新開辦"];
+      if (vb === 0 && vc === 0) return ["b-none", "兩期皆未辦", "未開"];
+      if (vb === 0 && vc > 0) return ["b-stop", "✖ 26-27 停辦", "26-27停開"];
+      if (vb > 0 && vc === 0) return ["b-new", "★ 新設／復辦", "新開辦"];
       const ratio = (vb - vc) / vc;
-      if (ratio >= 0.15) return ["b-grow", "▲ 明顯擴張", "明顯擴張"];
-      if (ratio <= -0.15) return ["b-down", "▼ 明顯縮減", "明顯縮減"];
+      if (ratio >= 0.15) return ["b-grow", "▲ 顯著增加", "明顯擴張"];
+      if (ratio <= -0.15) return ["b-down", "▼ 顯著減少", "明顯縮減"];
       return ["b-flat", "● 規模相若", "規模相若"];
     }
 
