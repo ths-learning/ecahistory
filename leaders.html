@@ -194,7 +194,7 @@
     .card-title { margin: 0; font-size: 1.02rem; font-weight: 800; color: var(--text); }
     .card-subtitle { font-size: 0.8rem; color: var(--muted); }
     .chart-box { position: relative; height: 330px; width: 100%; }
-    .chart-box-tall { position: relative; height: 840px; width: 100%; }
+    .chart-box-tall { position: relative; height: 370px; width: 100%; }
 
     .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
@@ -205,6 +205,19 @@
       text-align: center;
       font-weight: 700;
       white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+    thead th:hover { background: #1e293b; }
+    .select-input {
+      padding: 6px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+      font-weight: 600;
     }
     tbody td { padding: 9px 10px; border-bottom: 1px solid #eef2f7; white-space: nowrap; }
     tbody tr:nth-child(even) { background: #fafbfd; }
@@ -328,21 +341,28 @@
       <div class="card col-6">
         <div class="card-header">
           <div>
-            <h2 class="card-title">各領袖團隊規模與男女分布（41 個組織）</h2>
-            <div class="card-subtitle">統計各團隊總人數及男 (M)／女 (F) 組成</div>
+            <h2 class="card-title" id="orgSexTitle">各領袖團隊規模與男女分布（Top 10）</h2>
+            <div class="card-subtitle">預設顯示前 10 大團隊，可切換檢視其餘團隊或全部</div>
           </div>
+          <select id="orgSliceSelect" class="select-input">
+            <option value="TOP10">Top 10 最大規模團隊</option>
+            <option value="11_20">第 11–20 位團隊</option>
+            <option value="21_30">第 21–30 位團隊</option>
+            <option value="31_ALL">第 31 位至最後團隊</option>
+            <option value="ALL">顯示全部團隊（展開）</option>
+          </select>
         </div>
-        <div class="chart-box-tall"><canvas id="orgSexChart"></canvas></div>
+        <div class="chart-box-tall" id="orgSexBox"><canvas id="orgSexChart"></canvas></div>
       </div>
 
       <div class="card col-6">
         <div class="card-header">
           <div>
-            <h2 class="card-title">各領袖團隊年級構成（S1–S6 分布）</h2>
-            <div class="card-subtitle">檢視各領袖團隊之初中與高中梯隊結構</div>
+            <h2 class="card-title" id="orgGradeTitle">各領袖團隊年級構成（Top 10）</h2>
+            <div class="card-subtitle">與左側團隊同步切換，檢視初中與高中梯隊結構</div>
           </div>
         </div>
-        <div class="chart-box-tall"><canvas id="orgGradeChart"></canvas></div>
+        <div class="chart-box-tall" id="orgGradeBox"><canvas id="orgGradeChart"></canvas></div>
       </div>
 
       <div class="card col-12">
@@ -379,18 +399,18 @@
       </div>
       <div class="table-wrap">
         <table>
-          <thead>
+          <thead id="gradeTableHead">
             <tr>
-              <th>年級</th>
-              <th>全級總人數</th>
-              <th>恆常 ECA<br>參與人次</th>
-              <th>恆常 ECA<br>不重複人數</th>
-              <th>領袖訓練<br>職位人次</th>
-              <th>領袖訓練<br>不重複人數</th>
-              <th>同時參與<br>(ECA∩領袖)</th>
-              <th>合併總人次<br>(ECA+領袖)</th>
-              <th>合併人數<br>(去重)</th>
-              <th>全級參與率</th>
+              <th data-key="grade">年級</th>
+              <th data-key="enroll">全級總人數</th>
+              <th data-key="ecaRec">恆常 ECA<br>參與人次</th>
+              <th data-key="ecaU">恆常 ECA<br>不重複人數</th>
+              <th data-key="leadRec">領袖訓練<br>職位人次</th>
+              <th data-key="leadU">領袖訓練<br>不重複人數</th>
+              <th data-key="bothU">同時參與<br>(ECA∩領袖)</th>
+              <th data-key="combRec">合併總人次<br>(ECA+領袖)</th>
+              <th data-key="combU">合併人數<br>(去重)</th>
+              <th data-key="covPct">全級參與率</th>
             </tr>
           </thead>
           <tbody id="gradeTableBody"></tbody>
@@ -404,26 +424,26 @@
       <div class="card-header">
         <div>
           <h2 class="card-title">表 2：41 個領袖訓練、學會及校隊團隊參與結構統計表</h2>
-          <div class="card-subtitle">僅列各團隊統計彙總數據（不含任何學生姓名或個人資料）</div>
+          <div class="card-subtitle">點擊任何欄位標題可排序（不含任何學生姓名或個人資料）</div>
         </div>
       </div>
       <div class="table-wrap">
         <table>
-          <thead>
+          <thead id="orgTableHead">
             <tr>
-              <th>組織／團隊名稱</th>
-              <th>類別</th>
-              <th>職位總數</th>
-              <th>女 (F)</th>
-              <th>男 (M)</th>
-              <th>女生佔比</th>
-              <th>S1</th>
-              <th>S2</th>
-              <th>S3</th>
-              <th>S4</th>
-              <th>S5</th>
-              <th>S6</th>
-              <th>同時參加<br>恆常 ECA 人數</th>
+              <th data-key="name">組織／團隊名稱</th>
+              <th data-key="cat">類別</th>
+              <th data-key="total">職位總數</th>
+              <th data-key="fCnt">女 (F)</th>
+              <th data-key="mCnt">男 (M)</th>
+              <th data-key="fPct">女生佔比</th>
+              <th data-key="g0">S1</th>
+              <th data-key="g1">S2</th>
+              <th data-key="g2">S3</th>
+              <th data-key="g3">S4</th>
+              <th data-key="g4">S5</th>
+              <th data-key="g5">S6</th>
+              <th data-key="alsoEca">同時參加<br>恆常 ECA 人數</th>
             </tr>
           </thead>
           <tbody id="orgTableBody"></tbody>
@@ -453,7 +473,10 @@
       selectedGrades: new Set(),
       selectedSex: "ALL", // "ALL" | "0" (F) | "1" (M)
       selectedOrgCats: new Set(),
-      gradeChartMode: "stacked" // "stacked" | "headcount"
+      gradeChartMode: "stacked", // "stacked" | "headcount"
+      orgSlice: "TOP10", // "TOP10" | "11_20" | "21_30" | "31_ALL" | "ALL"
+      gradeSort: { key: "grade", dir: "asc" },
+      orgSort: { key: "default", dir: "desc" }
     };
     const charts = {};
 
@@ -526,6 +549,31 @@
           btn.classList.add("active");
           state.gradeChartMode = btn.dataset.mode;
           renderCharts();
+        });
+      });
+
+      document.getElementById("orgSliceSelect").addEventListener("change", e => {
+        state.orgSlice = e.target.value;
+        renderCharts();
+      });
+
+      document.querySelectorAll("#gradeTableHead th[data-key]").forEach(th => {
+        th.dataset.origLabel = th.innerHTML;
+        th.addEventListener("click", () => {
+          const k = th.dataset.key;
+          if (state.gradeSort.key === k) state.gradeSort.dir = state.gradeSort.dir === "desc" ? "asc" : "desc";
+          else { state.gradeSort.key = k; state.gradeSort.dir = k === "grade" ? "asc" : "desc"; }
+          renderTables();
+        });
+      });
+
+      document.querySelectorAll("#orgTableHead th[data-key]").forEach(th => {
+        th.dataset.origLabel = th.innerHTML;
+        th.addEventListener("click", () => {
+          const k = th.dataset.key;
+          if (state.orgSort.key === k) state.orgSort.dir = state.orgSort.dir === "desc" ? "asc" : "desc";
+          else { state.orgSort.key = k; state.orgSort.dir = (k === "name" || k === "cat") ? "asc" : "desc"; }
+          renderTables();
         });
       });
     }
@@ -799,16 +847,41 @@
         }
       });
 
-      // 3. Org Sex Chart
+      // 3. Org Sex Chart & 4. Org Grade Chart (Top 10 or selected slice)
+      const orgAllSorted = [...c.orgStats].sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, "zh-Hant"));
+      let orgSlice = [];
+      let sliceLbl = "";
+      if (state.orgSlice === "TOP10") {
+        orgSlice = orgAllSorted.slice(0, 10);
+        sliceLbl = `Top ${orgSlice.length}`;
+      } else if (state.orgSlice === "11_20") {
+        orgSlice = orgAllSorted.slice(10, 20);
+        sliceLbl = orgSlice.length ? `第 11–${10 + orgSlice.length} 位` : "無符合團隊";
+      } else if (state.orgSlice === "21_30") {
+        orgSlice = orgAllSorted.slice(20, 30);
+        sliceLbl = orgSlice.length ? `第 21–${20 + orgSlice.length} 位` : "無符合團隊";
+      } else if (state.orgSlice === "31_ALL") {
+        orgSlice = orgAllSorted.slice(30);
+        sliceLbl = orgSlice.length ? `第 31–${30 + orgSlice.length} 位` : "無符合團隊";
+      } else {
+        orgSlice = orgAllSorted;
+        sliceLbl = `全部 ${orgSlice.length} 個團隊`;
+      }
+
+      const boxH = state.orgSlice === "ALL" ? `${Math.max(370, orgSlice.length * 22)}px` : "370px";
+      document.getElementById("orgSexBox").style.height = boxH;
+      document.getElementById("orgGradeBox").style.height = boxH;
+      document.getElementById("orgSexTitle").textContent = `各領袖團隊規模與男女分布（${sliceLbl}）`;
+      document.getElementById("orgGradeTitle").textContent = `各領袖團隊年級構成（${sliceLbl}）`;
+
       destroyChart("orgSex");
-      const orgSorted = [...c.orgStats].sort((a, b) => b.total - a.total);
       charts.orgSex = new Chart(document.getElementById("orgSexChart"), {
         type: "bar",
         data: {
-          labels: orgSorted.map(o => o.name),
+          labels: orgSlice.map(o => o.name),
           datasets: [
-            { label: "女 (F)", data: orgSorted.map(o => o.fCnt), backgroundColor: "#ec4899" },
-            { label: "男 (M)", data: orgSorted.map(o => o.mCnt), backgroundColor: "#2563eb" }
+            { label: "女 (F)", data: orgSlice.map(o => o.fCnt), backgroundColor: "#ec4899" },
+            { label: "男 (M)", data: orgSlice.map(o => o.mCnt), backgroundColor: "#2563eb" }
           ]
         },
         options: {
@@ -820,15 +893,14 @@
         }
       });
 
-      // 4. Org Grade Stacked Chart
       destroyChart("orgGrade");
       charts.orgGrade = new Chart(document.getElementById("orgGradeChart"), {
         type: "bar",
         data: {
-          labels: orgSorted.map(o => o.name),
+          labels: orgSlice.map(o => o.name),
           datasets: DATA.grades.map((g, gi) => ({
             label: g,
-            data: orgSorted.map(o => o.byGrade[gi]),
+            data: orgSlice.map(o => o.byGrade[gi]),
             backgroundColor: GRADE_COLORS[gi]
           }))
         },
@@ -864,7 +936,17 @@
 
     function renderTables() {
       const c = computed;
-      const activeGrades = c.gList.map(gi => c.gradeStats[gi]);
+      // Sort Table 1
+      document.querySelectorAll("#gradeTableHead th[data-key]").forEach(th => {
+        const k = th.dataset.key;
+        const arrow = state.gradeSort.key === k ? (state.gradeSort.dir === "asc" ? " ▲" : " ▼") : "";
+        th.innerHTML = th.dataset.origLabel + arrow;
+      });
+      const activeGrades = c.gList.map(gi => c.gradeStats[gi]).sort((a, b) => {
+        const k = state.gradeSort.key;
+        if (k === "grade") return state.gradeSort.dir === "asc" ? a.grade.localeCompare(b.grade) : b.grade.localeCompare(a.grade);
+        return state.gradeSort.dir === "asc" ? a[k] - b[k] : b[k] - a[k];
+      });
 
       // Grade Table
       const gBody = document.getElementById("gradeTableBody");
@@ -896,9 +978,33 @@
         <td class="num">${totCov}%</td>
       </tr>`;
 
-      // Org Table
+      // Sort & Render Org Table
+      document.querySelectorAll("#orgTableHead th[data-key]").forEach(th => {
+        const k = th.dataset.key;
+        const arrow = state.orgSort.key === k ? (state.orgSort.dir === "asc" ? " ▲" : " ▼") : "";
+        th.innerHTML = th.dataset.origLabel + arrow;
+      });
+      const orgRowsSorted = [...c.orgStats];
+      if (state.orgSort.key !== "default") {
+        const k = state.orgSort.key;
+        const dir = state.orgSort.dir === "asc" ? 1 : -1;
+        orgRowsSorted.sort((a, b) => {
+          if (k === "name") return dir * a.name.localeCompare(b.name, "zh-Hant");
+          if (k === "cat") return dir * a.cat.localeCompare(b.cat, "zh-Hant");
+          if (k === "fPct") {
+            const pa = a.total > 0 ? a.fCnt / a.total : -1;
+            const pb = b.total > 0 ? b.fCnt / b.total : -1;
+            return dir * (pa - pb);
+          }
+          if (k.startsWith("g")) {
+            const gi = Number(k.slice(1));
+            return dir * (a.byGrade[gi] - b.byGrade[gi]);
+          }
+          return dir * (a[k] - b[k]);
+        });
+      }
       const oBody = document.getElementById("orgTableBody");
-      oBody.innerHTML = c.orgStats.map(o => {
+      oBody.innerHTML = orgRowsSorted.map(o => {
         const [bCls, bTxt] = CAT_BADGE[o.cat] || ["b-lead", o.cat];
         const fPct = o.total > 0 ? (o.fCnt / o.total * 100).toFixed(1) + "%" : "—";
         return `<tr>
