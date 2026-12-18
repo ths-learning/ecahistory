@@ -243,12 +243,12 @@
           <h1>2026-2027 領袖訓練活動及全校參與整合統計</h1>
           <p>統計 27 個校內學生領袖／幹事團隊參與情況，並與恆常課外活動整合分析全校實際參與覆蓋率</p>
         </div>
-        <div class="privacy-badge">✔ 嚴格去識別化（僅顯示彙總數據，不含任何學生資料）</div>
+        <div class="privacy-badge">✔ 僅顯示統計數據，不含任何學生資料</div>
       </div>
       <nav class="nav-tabs">
-        <a class="nav-tab" href="./highlights.html">✨ 26-27 年度重點簡報</a>
-        <a class="nav-tab" href="./index.html">📊 恆常課外活動跨年對比 (19-20 至 26-27)</a>
-        <a class="nav-tab active" href="./leaders.html">🏅 26-27 領袖訓練與全校參與整合統計</a>
+        <a class="nav-tab" href="./highlights.html">✨ 26-27 重點概覽</a>
+        <a class="nav-tab" href="./index.html">📊 課外活動跨年比較</a>
+        <a class="nav-tab active" href="./leaders.html">🏅 領袖訓練及全校統計</a>
       </nav>
     </div>
   </header>
@@ -292,7 +292,7 @@
       </div>
 
       <div class="kpi-card" style="border-left-color:#7c3aed">
-        <div class="kpi-title">跨界雙棲學生（同時參與 ECA ＋ 領袖）</div>
+        <div class="kpi-title">同時參與兩類活動（ECA 及領袖）</div>
         <div class="kpi-value" id="kpiBothVal">—</div>
         <div class="kpi-sub" id="kpiBothSub">—</div>
       </div>
@@ -304,7 +304,7 @@
         <div class="card-header">
           <div>
             <h2 class="card-title">恆常課外活動 ＋ 領袖訓練：各年級整合參與結構（去重人數）</h2>
-            <div class="card-subtitle">按年級分解「雙棲參與」、「僅參與恆常 ECA」、「僅參與領袖訓練」及「全校參與率 (%)」</div>
+            <div class="card-subtitle">按年級顯示「同時參與兩類」、「只參加恆常 ECA」、「只擔任領袖職務」及全級參與率 (%)</div>
           </div>
           <div class="metric-toggle" id="gradeChartMode">
             <button class="metric-btn active" data-mode="stacked">整合人數結構</button>
@@ -363,10 +363,10 @@
               <th>恆常 ECA<br>不重複人數</th>
               <th>領袖訓練<br>職位人次</th>
               <th>領袖訓練<br>不重複人數</th>
-              <th>雙棲參與<br>(ECA∩領袖)</th>
-              <th>整合總人次<br>(ECA+領袖)</th>
-              <th>整合去重人數<br>(ECA∪領袖)</th>
-              <th>整合後全級<br>參與覆蓋率</th>
+              <th>同時參與<br>(ECA∩領袖)</th>
+              <th>合併總人次<br>(ECA+領袖)</th>
+              <th>合併人數<br>(去重)</th>
+              <th>全級參與率</th>
             </tr>
           </thead>
           <tbody id="gradeTableBody"></tbody>
@@ -683,10 +683,10 @@
           data: {
             labels: activeGrades.map(g => `${g.grade} (${g.covPct.toFixed(1)}%)`),
             datasets: [
-              { label: "雙棲參與 (ECA＋領袖)", data: activeGrades.map(g => g.bothU), backgroundColor: "#7c3aed" },
-              { label: "僅參與恆常 ECA", data: activeGrades.map(g => g.onlyEcaU), backgroundColor: "#2563eb" },
-              { label: "僅參與領袖訓練", data: activeGrades.map(g => g.onlyLeadU), backgroundColor: "#0f766e" },
-              { label: "暫未參與", data: activeGrades.map(g => g.uninvolved), backgroundColor: "#e2e8f0" }
+              { label: "同時參與兩類活動", data: activeGrades.map(g => g.bothU), backgroundColor: "#7c3aed" },
+              { label: "只參加恆常 ECA", data: activeGrades.map(g => g.onlyEcaU), backgroundColor: "#2563eb" },
+              { label: "只擔任領袖職務", data: activeGrades.map(g => g.onlyLeadU), backgroundColor: "#0f766e" },
+              { label: "未參與", data: activeGrades.map(g => g.uninvolved), backgroundColor: "#e2e8f0" }
             ]
           },
           options: {
@@ -723,10 +723,10 @@
         type: "doughnut",
         data: {
           labels: [
-            `雙棲參與 (ECA＋領袖) ${(c.bothCount / tot * 100).toFixed(1)}%`,
-            `僅參與恆常 ECA ${(c.onlyEcaCount / tot * 100).toFixed(1)}%`,
-            `僅參與領袖訓練 ${(c.onlyLeadCount / tot * 100).toFixed(1)}%`,
-            `暫未參與 ${(c.uninvolvedCount / tot * 100).toFixed(1)}%`
+            `同時參與兩類活動 ${(c.bothCount / tot * 100).toFixed(1)}%`,
+            `只參加恆常 ECA ${(c.onlyEcaCount / tot * 100).toFixed(1)}%`,
+            `只擔任領袖職務 ${(c.onlyLeadCount / tot * 100).toFixed(1)}%`,
+            `未參與 ${(c.uninvolvedCount / tot * 100).toFixed(1)}%`
           ],
           datasets: [{
             data: [c.bothCount, c.onlyEcaCount, c.onlyLeadCount, c.uninvolvedCount],
