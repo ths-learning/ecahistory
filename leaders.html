@@ -289,7 +289,7 @@
     <!-- KPI Cards -->
     <section class="kpi-grid">
       <div class="kpi-card" style="border-left-color:#0f766e">
-        <div class="kpi-title">整合全校實際參與人數（ECA ＋ 領袖）</div>
+        <div class="kpi-title" id="kpiCombinedTitle">全校總參與率（扣除中六 S1–S5）</div>
         <div class="kpi-value" id="kpiCombinedVal">—</div>
         <div class="kpi-sub" id="kpiCombinedSub">—</div>
       </div>
@@ -756,9 +756,22 @@
 
     function renderKPIs() {
       const c = computed;
-      const covPct = c.schoolTotal > 0 ? ((c.combinedCount / c.schoolTotal) * 100).toFixed(1) : "0.0";
-      document.getElementById("kpiCombinedVal").textContent = `${c.combinedCount} 人`;
-      document.getElementById("kpiCombinedSub").textContent = `全校覆蓋率 ${covPct}%（${c.combinedCount} / ${c.schoolTotal} 人）｜合計 ${c.ecaRecCount + c.leadRecCount} 參與人次`;
+      const isAllGrades = state.selectedGrades.size === 0;
+      if (isAllGrades) {
+        const s15Stat = c.gradeStats.slice(0, 5);
+        const s15Comb = s15Stat.reduce((a, g) => a + g.combU, 0);
+        const s15Enroll = s15Stat.reduce((a, g) => a + g.enroll, 0);
+        const s15Pct = s15Enroll > 0 ? ((s15Comb / s15Enroll) * 100).toFixed(1) : "0.0";
+        const allPct = c.schoolTotal > 0 ? ((c.combinedCount / c.schoolTotal) * 100).toFixed(1) : "0.0";
+        document.getElementById("kpiCombinedTitle").textContent = "全校總參與率（扣除中六 S1–S5）";
+        document.getElementById("kpiCombinedVal").textContent = `${s15Pct}%`;
+        document.getElementById("kpiCombinedSub").textContent = `${s15Comb} / ${s15Enroll} 人參與（包括中六在內為 ${c.combinedCount} / ${c.schoolTotal} 人，${allPct}%）`;
+      } else {
+        const covPct = c.schoolTotal > 0 ? ((c.combinedCount / c.schoolTotal) * 100).toFixed(1) : "0.0";
+        document.getElementById("kpiCombinedTitle").textContent = "選定範圍實際參與率（ECA ＋ 領袖）";
+        document.getElementById("kpiCombinedVal").textContent = `${covPct}%`;
+        document.getElementById("kpiCombinedSub").textContent = `${c.combinedCount} / ${c.schoolTotal} 人｜合計 ${c.ecaRecCount + c.leadRecCount} 參與人次`;
+      }
 
       const leadCov = c.schoolTotal > 0 ? ((c.leadUniqueCount / c.schoolTotal) * 100).toFixed(1) : "0.0";
       document.getElementById("kpiLeaderVal").textContent = `${c.leadUniqueCount} 人`;
