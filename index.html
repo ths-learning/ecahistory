@@ -551,12 +551,12 @@
     let cachedStats = null;
 
     async function loadData() {
-      try {
-        const resp = await fetch("./eca_data.json");
-        if (resp.ok) DATA = await resp.json();
-        else throw new Error("fetch non-ok");
-      } catch (e) {
-        DATA = JSON.parse(document.getElementById("embedded-data").textContent);
+      const embeddedEl = document.getElementById("embedded-data");
+      if (embeddedEl && embeddedEl.textContent.trim()) {
+        DATA = JSON.parse(embeddedEl.textContent);
+      } else {
+        const resp = await fetch("./eca_data.json?v=20261219", { cache: "no-store" });
+        DATA = await resp.json();
       }
       initControls();
       render();
