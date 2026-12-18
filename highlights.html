@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2026-2027 課外活動與領袖發展年度重點報告</title>
+  <title>2026-2027 課外活動及學生領袖數據重點</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
@@ -24,14 +24,13 @@
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+      font-family: "Microsoft JhengHei", "PingFang HK", "Noto Sans TC", system-ui, -apple-system, sans-serif;
       background: var(--bg-deep);
       color: var(--text);
       overflow-x: hidden;
       line-height: 1.6;
     }
 
-    /* Ambient animated aurora orbs */
     .ambient-bg {
       position: fixed;
       inset: 0;
@@ -58,7 +57,6 @@
       100% { transform: translate(40px, -35px) scale(1.12); }
     }
 
-    /* Scroll progress bar */
     .scroll-progress {
       position: fixed;
       top: 0;
@@ -70,7 +68,6 @@
       box-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
     }
 
-    /* Sticky Glass Navigation */
     .top-nav {
       position: fixed;
       top: 3px;
@@ -114,7 +111,6 @@
     .nav-link:hover { background: rgba(56, 189, 248, 0.16); color: #fff; border-color: var(--cyan); }
     .nav-link.active { background: linear-gradient(90deg, #2563eb, #0d9488); color: #fff; border-color: transparent; }
 
-    /* Side floating dots */
     .side-dots {
       position: fixed;
       right: 20px;
@@ -132,7 +128,6 @@
       background: rgba(148, 163, 184, 0.35);
       border: 1px solid rgba(255, 255, 255, 0.25);
       transition: all 0.25s ease;
-      position: relative;
     }
     .dot-link.active, .dot-link:hover {
       background: var(--cyan);
@@ -140,7 +135,6 @@
       box-shadow: 0 0 12px var(--cyan);
     }
 
-    /* Sections */
     .story-section {
       min-height: 100vh;
       padding: 104px 24px 72px;
@@ -149,11 +143,7 @@
       justify-content: center;
       position: relative;
     }
-    .section-inner {
-      max-width: 1220px;
-      width: 100%;
-      margin: 0 auto;
-    }
+    .section-inner { max-width: 1220px; width: 100%; margin: 0 auto; }
     .chapter-tag {
       display: inline-flex;
       align-items: center;
@@ -163,7 +153,6 @@
       font-size: 0.8rem;
       font-weight: 700;
       letter-spacing: 0.8px;
-      text-transform: uppercase;
       background: rgba(56, 189, 248, 0.12);
       border: 1px solid rgba(56, 189, 248, 0.35);
       color: var(--cyan);
@@ -179,13 +168,13 @@
       -webkit-text-fill-color: transparent;
     }
     .hero-lead {
-      font-size: clamp(1rem, 1.5vw, 1.18rem);
+      font-size: clamp(1rem, 1.5vw, 1.15rem);
       color: #cbd5e1;
-      max-width: 780px;
+      max-width: 760px;
       margin: 0 0 36px;
     }
     .sec-title {
-      font-size: clamp(1.6rem, 3vw, 2.35rem);
+      font-size: clamp(1.6rem, 3vw, 2.3rem);
       font-weight: 800;
       margin: 0 0 10px;
       color: #fff;
@@ -197,7 +186,6 @@
       max-width: 820px;
     }
 
-    /* Glass Cards */
     .glass-card {
       background: var(--glass);
       backdrop-filter: blur(14px);
@@ -212,7 +200,6 @@
       border-color: rgba(56, 189, 248, 0.45);
     }
 
-    /* Grids */
     .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
@@ -222,7 +209,6 @@
     .span-8 { grid-column: span 8; }
     .span-4 { grid-column: span 4; }
 
-    /* Stat Typography */
     .stat-label { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
     .stat-big {
       font-size: clamp(2rem, 3.2vw, 2.75rem);
@@ -236,7 +222,7 @@
     .c-violet { color: var(--violet); }
     .c-amber { color: var(--amber); }
     .c-rose { color: var(--rose); }
-    .stat-sub { font-size: 0.83rem; color: #cbd5e1; }
+    .stat-sub { font-size: 0.84rem; color: #cbd5e1; }
 
     .delta-pill {
       display: inline-block;
@@ -251,7 +237,6 @@
     .dp-neg { background: rgba(251, 113, 133, 0.16); color: #fda4af; border: 1px solid rgba(251, 113, 133, 0.35); }
     .dp-info { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
 
-    /* Scroll down cue */
     .scroll-cue {
       margin-top: 42px;
       display: inline-flex;
@@ -268,7 +253,6 @@
       50% { transform: translateY(7px); }
     }
 
-    /* Animated progress bars */
     .bar-list { display: flex; flex-direction: column; gap: 13px; }
     .bar-item-head {
       display: flex;
@@ -293,21 +277,16 @@
     .chart-wrap { position: relative; height: 340px; width: 100%; }
     .chart-wrap-sm { position: relative; height: 280px; width: 100%; }
 
-    /* Reveal Animations */
     .reveal {
       opacity: 0;
       transform: translateY(36px);
       transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .reveal.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
     .delay-1 { transition-delay: 0.12s; }
     .delay-2 { transition-delay: 0.24s; }
     .delay-3 { transition-delay: 0.36s; }
 
-    /* CTA Buttons */
     .cta-btn {
       display: inline-flex;
       align-items: center;
@@ -350,61 +329,61 @@
 
   <nav class="top-nav">
     <div class="top-nav-inner">
-      <div class="brand">2026–2027 課外活動與領袖發展數據專題</div>
+      <div class="brand">2026–2027 課外活動及學生領袖數據</div>
       <div class="nav-links">
-        <a class="nav-link active" href="./highlights.html">✨ 26-27 年度重點簡報</a>
-        <a class="nav-link" href="./index.html">📊 恆常課外活動跨年對比</a>
-        <a class="nav-link" href="./leaders.html">🏅 領袖訓練與全校參與整合</a>
+        <a class="nav-link active" href="./highlights.html">✨ 26-27 重點概覽</a>
+        <a class="nav-link" href="./index.html">📊 課外活動跨年比較</a>
+        <a class="nav-link" href="./leaders.html">🏅 領袖訓練及全校統計</a>
       </div>
     </div>
   </nav>
 
   <aside class="side-dots" id="sideDots">
-    <a class="dot-link active" href="#sec-hero" title="年度總覽"></a>
-    <a class="dot-link" href="#sec-eca-scale" title="恆常 ECA 規模對比"></a>
-    <a class="dot-link" href="#sec-categories" title="七大活動性質轉型"></a>
-    <a class="dot-link" href="#sec-movers" title="焦點活動升跌榜"></a>
-    <a class="dot-link" href="#sec-grades" title="年級參與結構"></a>
-    <a class="dot-link" href="#sec-leaders" title="領袖訓練與全校整合"></a>
-    <a class="dot-link" href="#sec-explore" title="深入互動儀表板"></a>
+    <a class="dot-link active" href="#sec-hero" title="重點概覽"></a>
+    <a class="dot-link" href="#sec-eca-scale" title="恆常課外活動規模"></a>
+    <a class="dot-link" href="#sec-categories" title="活動性質變化"></a>
+    <a class="dot-link" href="#sec-movers" title="活動升跌榜"></a>
+    <a class="dot-link" href="#sec-grades" title="各年級參與"></a>
+    <a class="dot-link" href="#sec-leaders" title="領袖訓練及全校統計"></a>
+    <a class="dot-link" href="#sec-explore" title="詳盡數據"></a>
   </aside>
 
   <!-- SECTION 1: HERO -->
   <section class="story-section" id="sec-hero">
     <div class="section-inner">
       <div class="reveal">
-        <span class="chapter-tag">2026–2027 ANNUAL INSIGHTS · 全校去識別化數據報告</span>
-        <h1 class="hero-title">全校參與邁向雙軌共融：<br/>63.2% 學生投身課外活動與領袖訓練</h1>
+        <span class="chapter-tag">2026–2027 年度數據重點 · 不含學生個人資料</span>
+        <h1 class="hero-title">全校逾六成學生參與活動：<br/>課外活動與領袖訓練並進</h1>
         <p class="hero-lead">
-          綜合 2026–2027 學年恆常課外活動（對比 25-26 與歷年 6 屆均值）及 27 個領袖與學會幹事團隊數據，
-          全面呈現本校學生活動版圖之擴張、轉型與覆蓋深度。
+          綜合 2026–2027 年度恆常課外活動（對照 25-26 及歷年平均），以及 27 個領袖及學會幹事團隊數據，
+          一覽本年度學生活動參與實況。
         </p>
       </div>
 
       <div class="grid-4">
         <div class="glass-card reveal delay-1">
-          <div class="stat-label">全校整合去重參與覆蓋率</div>
+          <div class="stat-label">全校總參與率</div>
           <div class="stat-big c-emerald"><span class="count-up" data-target="63.2" data-decimals="1">0</span>%</div>
-          <div class="stat-sub">502 / 794 名學生參與 ECA 或領袖訓練（S1–S5 達 <strong>73.7%</strong>）</div>
+          <div class="stat-sub">502 / 794 人參與 ECA 或領袖職務（中一至中五達 <strong>73.7%</strong>）</div>
         </div>
         <div class="glass-card reveal delay-1">
-          <div class="stat-label">26-27 雙軌總參與人次</div>
-          <div class="stat-big c-cyan"><span class="count-up" data-target="845" data-decimals="0">0</span></div>
-          <div class="stat-sub">恆常 ECA 579 人次 ＋ 領袖與學會幹事 266 職位人次</div>
+          <div class="stat-label">課外活動及領袖合計</div>
+          <div class="stat-big c-cyan"><span class="count-up" data-target="845" data-decimals="0">0</span> <span style="font-size:1rem;">人次</span></div>
+          <div class="stat-sub">恆常課外活動 579 人次 ＋ 領袖及學會職位 266 人次</div>
         </div>
         <div class="glass-card reveal delay-2">
-          <div class="stat-label">26-27 恆常 ECA 規模</div>
-          <div class="stat-big c-amber"><span class="count-up" data-target="579" data-decimals="0">0</span> 人次</div>
-          <div class="stat-sub">445 名不重複學生｜較歷年平均高出 <strong>+11.2%</strong></div>
+          <div class="stat-label">恆常課外活動</div>
+          <div class="stat-big c-amber"><span class="count-up" data-target="579" data-decimals="0">0</span> <span style="font-size:1rem;">人次</span></div>
+          <div class="stat-sub">445 名學生｜較歷年平均高 <strong>+11.2%</strong></div>
         </div>
         <div class="glass-card reveal delay-3">
           <div class="stat-label">領袖訓練及學會幹事</div>
-          <div class="stat-big c-violet"><span class="count-up" data-target="189" data-decimals="0">0</span> 人</div>
-          <div class="stat-sub">涵蓋 27 個組織、266 個職位｜<strong>69.8%</strong> 兼為 ECA 成員</div>
+          <div class="stat-big c-violet"><span class="count-up" data-target="189" data-decimals="0">0</span> <span style="font-size:1rem;">人</span></div>
+          <div class="stat-sub">27 個團隊、266 個職位｜<strong>69.8%</strong> 同時參加恆常 ECA</div>
         </div>
       </div>
 
-      <a href="#sec-eca-scale" class="scroll-cue reveal delay-3">向下滑動探索重點變化 ↓</a>
+      <a href="#sec-eca-scale" class="scroll-cue reveal delay-3">向下滑動瀏覽重點 ↓</a>
     </div>
   </section>
 
@@ -412,17 +391,17 @@
   <section class="story-section" id="sec-eca-scale">
     <div class="section-inner">
       <div class="reveal">
-        <span class="chapter-tag">CHAPTER 01 · 恆常課外活動總體規模</span>
-        <h2 class="sec-title">穩守歷史次高水位：顯著領先歷年平均，高階參與成常態</h2>
+        <span class="chapter-tag">01 · 恆常課外活動整體規模</span>
+        <h2 class="sec-title">穩居歷年次高，顯著領先過往平均</h2>
         <p class="sec-desc">
-          2026–2027 恆常課外活動錄得 579 人次、445 名不重複學生。相較 25-26（含 75 周年音樂劇團一次性 32 人次高峰）僅溫和回調，
-          但對比過去 6 屆歷年平均（19-20 至 25-26）仍大幅躍升，反映疫後參與熱度已轉化為穩固常態。
+          26-27 年度共錄得 579 人次、445 名學生參與。扣除去年 75 周年音樂劇團（32 人）等一次性項目後，
+          整體規模僅較 25-26 輕微回落，仍遠高於過往六屆平均水平。
         </p>
       </div>
 
       <div class="grid-3" style="margin-bottom:22px;">
         <div class="glass-card reveal delay-1">
-          <div class="stat-label">26-27 總參與人次</div>
+          <div class="stat-label">26-27 參與人次</div>
           <div class="stat-big c-cyan"><span class="count-up" data-target="579" data-decimals="0">0</span></div>
           <div>
             <span class="delta-pill dp-pos">較歷年平均 (520.5)：+58.5 (+11.2%)</span>
@@ -430,7 +409,7 @@
           </div>
         </div>
         <div class="glass-card reveal delay-2">
-          <div class="stat-label">26-27 不重複參與人數</div>
+          <div class="stat-label">26-27 不重複學生人數</div>
           <div class="stat-big c-emerald"><span class="count-up" data-target="445" data-decimals="0">0</span></div>
           <div>
             <span class="delta-pill dp-pos">較歷年平均 (405.5)：+39.5 (+9.7%)</span>
@@ -438,11 +417,11 @@
           </div>
         </div>
         <div class="glass-card reveal delay-3">
-          <div class="stat-label">一人多項（≥2 項活動）佔比</div>
+          <div class="stat-label">參與多於一項活動比率</div>
           <div class="stat-big c-violet"><span class="count-up" data-target="28.5" data-decimals="1">0</span>%</div>
           <div>
             <span class="delta-pill dp-pos">高於歷年平均 (26.1%)：+2.4 pp</span>
-            <span class="delta-pill dp-info">26-27 共 127 人參加多項活動</span>
+            <span class="delta-pill dp-info">127 名學生參加 2 項或以上活動</span>
           </div>
         </div>
       </div>
@@ -457,11 +436,11 @@
   <section class="story-section" id="sec-categories">
     <div class="section-inner">
       <div class="reveal">
-        <span class="chapter-tag">CHAPTER 02 · 七大活動性質結構轉移</span>
-        <h2 class="sec-title">體育強勢創歷史新高，宗教與音樂擴張，智能邁向 AI 與無人機轉型</h2>
+        <span class="chapter-tag">02 · 七大活動性質變化</span>
+        <h2 class="sec-title">體育創歷年新高，宗教及音樂穩步上升</h2>
         <p class="sec-desc">
-          對比 25-26 與歷年平均，26-27 出現鮮明的板塊輪動：體育受惠於越野跑隊與足球隊站穩規模而突破 198 人次；
-          學生團契帶動宗教連年上揚；智能類別則由傳統創科硬體轉向 AI 影片創作與無人機表演。
+          體育受惠於新設越野跑隊及足球隊站穩陣腳，總人次升至 198；宗教及音樂均明顯高於歷年平均；
+          智能類別則由傳統創科轉向 AI 影片創作及無人機表演。
         </p>
       </div>
 
@@ -471,19 +450,19 @@
         </div>
         <div class="span-5" style="display:flex;flex-direction:column;gap:14px;">
           <div class="glass-card reveal delay-1">
-            <div class="stat-label">🏆 體育：34.2% 佔比居全校之冠</div>
-            <div style="font-size:1.35rem;font-weight:800;color:var(--cyan);margin:4px 0;">198 人次（創 7 屆新高）</div>
+            <div class="stat-label">🏆 體育：佔全校 34.2%，穩居首位</div>
+            <div style="font-size:1.35rem;font-weight:800;color:var(--cyan);margin:4px 0;">198 人次（歷年最高）</div>
             <div class="stat-sub">較 25-26 (169) <strong>+17.2%</strong>｜較歷年平均 (139.7) <strong>+41.8%</strong></div>
           </div>
           <div class="glass-card reveal delay-2">
-            <div class="stat-label">🎵 音樂 & ✝️ 宗教：顯著跑贏歷年均值</div>
+            <div class="stat-label">🎵 音樂及 ✝️ 宗教：持續高於歷年平均</div>
             <div style="font-size:1.15rem;font-weight:800;color:var(--emerald);margin:4px 0;">音樂 71 人次｜宗教 34 人次</div>
-            <div class="stat-sub">音樂較歷年平均 (56.7) <strong>+25.2%</strong>；宗教連升三屆，較 25-26 <strong>+17.2%</strong></div>
+            <div class="stat-sub">音樂較歷年平均 (56.7) <strong>+25.2%</strong>；學生團契連升三屆，較去年 <strong>+17.2%</strong></div>
           </div>
           <div class="glass-card reveal delay-3">
-            <div class="stat-label">🤖 智能與興趣：結構汰舊換新</div>
+            <div class="stat-label">🤖 智能及興趣：項目更替</div>
             <div style="font-size:1.15rem;font-weight:800;color:var(--amber);margin:4px 0;">智能 127 人次｜興趣 17 人次</div>
-            <div class="stat-sub">智能因創客／機械人停開較 25-26 減 18.1%，但 AI 影片(18)與無人機(21)成新引擎；興趣類則較歷年平均 (37.0) 縮減 54.1%。</div>
+            <div class="stat-sub">創客及機械人隊停辦令智能較去年減 18.1%，惟 AI 影片(18)及無人機(21)吸納新血；興趣類則較歷年平均 (37.0) 少 54.1%。</div>
           </div>
         </div>
       </div>
@@ -494,21 +473,21 @@
   <section class="story-section" id="sec-movers">
     <div class="section-inner">
       <div class="reveal">
-        <span class="chapter-tag">CHAPTER 03 · 焦點活動升跌榜（26-27 vs 25-26）</span>
-        <h2 class="sec-title">新興亮點強勢湧現 vs 階段性項目與傳統團隊調整</h2>
+        <span class="chapter-tag">03 · 焦點活動升跌（26-27 對照 25-26）</span>
+        <h2 class="sec-title">新設及增長顯著項目 vs 減少及停辦項目</h2>
         <p class="sec-desc">
-          聚焦 26-27 較去年（25-26）人數增長最多與減幅最顯著的項目，清晰呈現課程與團隊的新陳代謝。
+          列出 26-27 較去年人數升幅最大與減幅最明顯的各 8 個項目，清楚反映校內活動的新舊交替。
         </p>
       </div>
 
       <div class="grid-2">
         <div class="glass-card reveal delay-1" style="border-top:3px solid var(--emerald);">
-          <h3 style="margin:0 0 16px;color:var(--emerald);font-size:1.1rem;">▲ 26-27 增長及新設亮點（Top 8）</h3>
+          <h3 style="margin:0 0 16px;color:var(--emerald);font-size:1.1rem;">▲ 升幅最大及新設／復辦項目（Top 8）</h3>
           <div class="bar-list" id="risersList"></div>
         </div>
 
         <div class="glass-card reveal delay-2" style="border-top:3px solid var(--rose);">
-          <h3 style="margin:0 0 16px;color:var(--rose);font-size:1.1rem;">▼ 較 25-26 減幅或停開項目（Top 8）</h3>
+          <h3 style="margin:0 0 16px;color:var(--rose);font-size:1.1rem;">▼ 人數減少或停辦項目（Top 8）</h3>
           <div class="bar-list" id="fallersList"></div>
         </div>
       </div>
@@ -519,11 +498,11 @@
   <section class="story-section" id="sec-grades">
     <div class="section-inner">
       <div class="reveal">
-        <span class="chapter-tag">CHAPTER 04 · 恆常 ECA 年級結構變化</span>
-        <h2 class="sec-title">中五 (S5) 逆勢大爆發：高年級參與動能創近年新高</h2>
+        <span class="chapter-tag">04 · 各年級參與變化</span>
+        <h2 class="sec-title">中五參與人數顯著上升，高中比例擴闊</h2>
         <p class="sec-desc">
-          初中（S1–S3）依然維持穩健基本盤，當中 S2 與 S3 均高於歷年均值；最矚目的是 <strong>S5</strong> 參與人次逆勢飆升至 70 人次（56 人），
-          較 25-26 大增 <strong>+27.3%</strong>、較歷年平均更躍升 <strong>+47.4%</strong>！
+          中一至中三維持穩定參與，中二及中三均高於歷年平均；<strong>中五 (S5)</strong> 表現最為突出，
+          參與人次升至 70（56 名學生），較 25-26 增 <strong>+27.3%</strong>，較歷年平均更增 <strong>+47.4%</strong>。
         </p>
       </div>
 
@@ -533,19 +512,19 @@
         </div>
         <div class="span-4" style="display:flex;flex-direction:column;gap:14px;">
           <div class="glass-card reveal delay-1">
-            <div class="stat-label">🚀 S5 成長冠軍</div>
+            <div class="stat-label">🚀 中五 (S5) 增幅居首</div>
             <div class="stat-big c-emerald">70 <span style="font-size:1rem;">人次</span></div>
-            <div class="stat-sub">56 名不重複學生｜較 25-26 (+15 人次 / +27.3%)｜較歷年平均 (+47.4%)</div>
+            <div class="stat-sub">56 名學生｜較 25-26 (+27.3%)｜較歷年平均 (+47.4%)</div>
           </div>
           <div class="glass-card reveal delay-2">
-            <div class="stat-label">🌱 初中基本盤（S1–S3）</div>
+            <div class="stat-label">🌱 初中 (S1–S3) 保持穩健</div>
             <div class="stat-big c-cyan">433 <span style="font-size:1rem;">人次</span></div>
-            <div class="stat-sub">324 名不重複學生｜佔全校恆常 ECA 總人次 <strong>74.8%</strong></div>
+            <div class="stat-sub">324 名學生｜佔恆常課外活動總人次 <strong>74.8%</strong></div>
           </div>
           <div class="glass-card reveal delay-3">
-            <div class="stat-label">📈 高中佔比抬升（S4–S6）</div>
+            <div class="stat-label">📈 高中 (S4–S6) 佔比上升</div>
             <div class="stat-big c-violet">25.2%</div>
-            <div class="stat-sub">146 人次（121 人），高於歷年平均之 23.9%，高中參與更趨活躍</div>
+            <div class="stat-sub">146 人次（121 人），高於歷年平均的 23.9%</div>
           </div>
         </div>
       </div>
@@ -556,45 +535,45 @@
   <section class="story-section" id="sec-leaders">
     <div class="section-inner">
       <div class="reveal">
-        <span class="chapter-tag">CHAPTER 05 · 2026–2027 領袖訓練與全校參與整合</span>
-        <h2 class="sec-title">雙軌整合拉高全校覆蓋率：中一至中五近四分之三學生投入校園活動</h2>
+        <span class="chapter-tag">05 · 領袖訓練及全校參與總覽</span>
+        <h2 class="sec-title">計及領袖職務後，中一至中五逾七成學生參與活動</h2>
         <p class="sec-desc">
-          將 27 個校內領袖與學科學會團隊（266 職位、189 名學生）與恆常課外活動整合後，
-          全校 794 名學生中共有 <strong>502 人（63.2%）</strong> 參與最少一項活動或領袖職務；
-          其中領袖訓練在高中（S4、S5）發揮關鍵拉動效應，將 S5 全級覆蓋率一口氣推升至 <strong>63.1%</strong>。
+          把 27 個領袖及學會團隊（266 個職位、189 名學生）與恆常課外活動合併計算，
+          全校 794 人中有 <strong>502 人（63.2%）</strong> 參與最少一項活動或領袖職務；
+          中四及中五受領袖職務帶動，全級參與率分別升至 <strong>62.2%</strong> 及 <strong>63.1%</strong>。
         </p>
       </div>
 
       <div class="grid-4" style="margin-bottom:20px;">
         <div class="glass-card reveal delay-1">
-          <div class="stat-label">全校整合參與人數</div>
+          <div class="stat-label">全校合併參與人數</div>
           <div class="stat-big c-emerald">502 <span style="font-size:1rem;">/ 794</span></div>
-          <div class="stat-sub">覆蓋率 <strong>63.2%</strong>（較單計 ECA 56.0% <strong>+7.2 pp</strong>）</div>
+          <div class="stat-sub">參與率 <strong>63.2%</strong>（較單計 ECA 56.0% 增 <strong>+7.2 pp</strong>）</div>
         </div>
         <div class="glass-card reveal delay-1">
-          <div class="stat-label">跨界雙棲學生</div>
+          <div class="stat-label">同時參與兩類活動</div>
           <div class="stat-big c-violet">132 <span style="font-size:1rem;">人</span></div>
-          <div class="stat-sub">佔 189 名領袖學生達 <strong>69.8%</strong> 同時參與恆常 ECA</div>
+          <div class="stat-sub">佔 189 名領袖學生 <strong>69.8%</strong> 亦參與恆常 ECA</div>
         </div>
         <div class="glass-card reveal delay-2">
-          <div class="stat-label">領袖職位與組織</div>
-          <div class="stat-big c-cyan">266 <span style="font-size:1rem;">職位</span></div>
+          <div class="stat-label">領袖及學會職位</div>
+          <div class="stat-big c-cyan">266 <span style="font-size:1rem;">個</span></div>
           <div class="stat-sub">領袖生/大使 154｜六社 90｜學生會 11｜學科學會 11</div>
         </div>
         <div class="glass-card reveal delay-3">
-          <div class="stat-label">跨團隊兼任領袖</div>
+          <div class="stat-label">兼任多項領袖職務</div>
           <div class="stat-big c-amber">55 <span style="font-size:1rem;">人</span></div>
-          <div class="stat-sub">佔領袖總人數 <strong>29.1%</strong> 兼任 2 項或以上領袖職務</div>
+          <div class="stat-sub">佔領袖總人數 <strong>29.1%</strong> 兼任 2 項或以上職務</div>
         </div>
       </div>
 
       <div class="grid-12">
         <div class="glass-card span-8 reveal delay-1">
-          <h3 style="margin:0 0 12px;font-size:1rem;color:#e2e8f0;">各年級雙軌整合參與人數與全級覆蓋率（S1 達 97.1%、S2 達 81.0%、S3–S5 均破 62%）</h3>
+          <h3 style="margin:0 0 12px;font-size:1rem;color:#e2e8f0;">各年級合併參與人數及參與率（S1 達 97.1%、S2 達 81.0%、S3–S5 均逾 62%）</h3>
           <div class="chart-wrap-sm"><canvas id="combinedCoverageChart"></canvas></div>
         </div>
         <div class="glass-card span-4 reveal delay-2">
-          <h3 style="margin:0 0 12px;font-size:1rem;color:#e2e8f0;">266 個領袖職位四大板塊分佈</h3>
+          <h3 style="margin:0 0 12px;font-size:1rem;color:#e2e8f0;">266 個職位類別分布</h3>
           <div class="chart-wrap-sm"><canvas id="leadCatChart"></canvas></div>
         </div>
       </div>
@@ -605,17 +584,17 @@
   <section class="story-section" id="sec-explore" style="min-height:68vh;">
     <div class="section-inner" style="text-align:center;">
       <div class="reveal">
-        <span class="chapter-tag">EXPLORE FURTHER · 深度數據儀表板</span>
-        <h2 class="sec-title">需要自訂年份對比或按年級／性別下鑽篩選？</h2>
+        <span class="chapter-tag">深入查閱 · 互動數據頁</span>
+        <h2 class="sec-title">查閱詳盡跨年比較及分項統計</h2>
         <p class="sec-desc" style="margin:0 auto 30px;">
-          點擊下方按鈕進入互動式儀表板，自由切換單年／多學年對照、檢視 59 項活動個別走勢及 27 個領袖團隊明細統計。
+          按下方按鈕進入互動統計頁，可自由勾選多個對照學年、按年級或性別篩選，以及查閱 59 項活動和 27 個領袖團隊的詳細數據。
         </p>
         <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:16px;">
-          <a class="cta-btn cta-primary" href="./index.html">📊 進入恆常課外活動跨年對比儀表板 →</a>
-          <a class="cta-btn cta-secondary" href="./leaders.html">🏅 進入領袖訓練與全校整合統計頁 →</a>
+          <a class="cta-btn cta-primary" href="./index.html">📊 課外活動跨年比較頁 →</a>
+          <a class="cta-btn cta-secondary" href="./leaders.html">🏅 領袖訓練及全校統計頁 →</a>
         </div>
         <p style="margin-top:44px;font-size:0.8rem;color:var(--muted);">
-          本頁面全數採用去識別化彙總數據（2019-20 至 2026-27，21-22 空檔已略過），不含任何學生姓名、班號或個人資料。
+          資料涵蓋 2019-20 至 2026-27 年度（21-22 為空檔已略過）；全頁不含任何學生姓名、班號或個人資料。
         </p>
       </div>
     </div>
@@ -958,12 +937,10 @@
   <script>
     const M = JSON.parse(document.getElementById("metrics-data").textContent);
 
-    // Chart.js dark defaults
     Chart.defaults.color = "#cbd5e1";
     Chart.defaults.borderColor = "rgba(148, 163, 184, 0.14)";
-    Chart.defaults.font.family = '"Microsoft JhengHei", "PingFang TC", system-ui, sans-serif';
+    Chart.defaults.font.family = '"Microsoft JhengHei", "PingFang HK", system-ui, sans-serif';
 
-    // Scroll progress & active side dot
     const sections = Array.from(document.querySelectorAll(".story-section"));
     const dots = Array.from(document.querySelectorAll(".dot-link"));
     window.addEventListener("scroll", () => {
@@ -978,7 +955,6 @@
       dots.forEach((d, i) => d.classList.toggle("active", i === currentIdx));
     }, { passive: true });
 
-    // Count-up animation
     function animateCount(el) {
       if (el.dataset.done) return;
       el.dataset.done = "1";
@@ -996,7 +972,6 @@
       requestAnimationFrame(step);
     }
 
-    // Build Risers & Fallers animated bar lists
     function buildMovers() {
       const maxRise = Math.max(...M.risers_vs_2526.map(x => x.diff25));
       document.getElementById("risersList").innerHTML = M.risers_vs_2526.map(x => {
@@ -1014,7 +989,7 @@
       const maxFall = Math.max(...M.fallers_vs_2526.map(x => Math.abs(x.diff25)));
       document.getElementById("fallersList").innerHTML = M.fallers_vs_2526.map(x => {
         const w = Math.max(12, Math.round((Math.abs(x.diff25) / maxFall) * 100));
-        const tag = x.v26 === 0 ? `${x.v25} → 停開` : `${x.v25} → ${x.v26}`;
+        const tag = x.v26 === 0 ? `${x.v25} → 停辦` : `${x.v25} → ${x.v26}`;
         return `<div>
           <div class="bar-item-head">
             <span><strong>${x.name}</strong> <span style="color:#94a3b8;font-size:0.78rem;">[${x.cat}]</span></span>
@@ -1026,7 +1001,6 @@
     }
     buildMovers();
 
-    // IntersectionObserver for reveals, count-ups, bars, and lazy chart init
     const initializedCharts = new Set();
 
     function initChartForSection(secId) {
@@ -1039,8 +1013,8 @@
           data: {
             labels: ["總參與人次", "不重複學生人數"],
             datasets: [
-              { label: "2026-27 (主基準)", data: [M.eca.rec_2627, M.eca.u_2627], backgroundColor: "#38bdf8", borderRadius: 8 },
-              { label: "2025-26 (去年)", data: [M.eca.rec_2526, M.eca.u_2526], backgroundColor: "#a78bfa", borderRadius: 8 },
+              { label: "2026-27", data: [M.eca.rec_2627, M.eca.u_2627], backgroundColor: "#38bdf8", borderRadius: 8 },
+              { label: "2025-26", data: [M.eca.rec_2526, M.eca.u_2526], backgroundColor: "#a78bfa", borderRadius: 8 },
               { label: "歷年平均 (19-26)", data: [M.eca.rec_avg6, M.eca.u_avg6], backgroundColor: "rgba(148,163,184,0.45)", borderRadius: 8 }
             ]
           },
@@ -1099,9 +1073,9 @@
           data: {
             labels: M.combined_grades.map(g => `${g.grade} (${g.covPct}%)`),
             datasets: [
-              { label: "雙棲 (ECA＋領袖)", data: M.combined_grades.map(g => g.both), backgroundColor: "#a78bfa" },
-              { label: "僅恆常 ECA", data: M.combined_grades.map(g => g.onlyEca), backgroundColor: "#38bdf8" },
-              { label: "僅領袖訓練", data: M.combined_grades.map(g => g.onlyLead), backgroundColor: "#34d399" }
+              { label: "同時參與兩類活動", data: M.combined_grades.map(g => g.both), backgroundColor: "#a78bfa" },
+              { label: "只參加恆常 ECA", data: M.combined_grades.map(g => g.onlyEca), backgroundColor: "#38bdf8" },
+              { label: "只擔任領袖職務", data: M.combined_grades.map(g => g.onlyLead), backgroundColor: "#34d399" }
             ]
           },
           options: {
