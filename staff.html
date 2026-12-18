@@ -25,7 +25,12 @@
     .topbar {
       background: #0f172a;
       color: #fff;
-      padding: 14px 24px;
+      padding: 14px 24px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .topbar-row {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -33,6 +38,26 @@
       gap: 10px;
     }
     .topbar h1 { margin: 0; font-size: 1.12rem; font-weight: 800; }
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .nav-tab {
+      text-decoration: none;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+    .nav-tab:hover { background: rgba(255, 255, 255, 0.2); color: #fff; }
+    .nav-tab.active { background: #fff; color: #0f172a; border-color: #fff; }
     .user-area { display: flex; align-items: center; gap: 10px; font-size: 0.84rem; }
     .btn-out {
       background: rgba(255,255,255,0.12);
@@ -167,11 +192,19 @@
 </head>
 <body>
   <header class="topbar">
-    <h1>2026–2027 校內教職員查閱專頁</h1>
-    <div class="user-area">
-      <span id="userEmail">尚未登入</span>
-      <button class="btn-out hidden" id="logoutBtn">登出</button>
+    <div class="topbar-row">
+      <h1>2026–2027 校內教職員查閱專頁</h1>
+      <div class="user-area">
+        <span id="userEmail">尚未登入</span>
+        <button class="btn-out hidden" id="logoutBtn">登出</button>
+      </div>
     </div>
+    <nav class="nav-tabs">
+      <a class="nav-tab" href="./highlights.html">✨ 26-27 重點概覽</a>
+      <a class="nav-tab" href="./index.html">📊 課外活動跨年比較</a>
+      <a class="nav-tab" href="./leaders.html">🏅 領袖訓練及全校統計</a>
+      <a class="nav-tab active" href="./staff.html">🔒 教職員名單查閱</a>
+    </nav>
   </header>
 
   <!-- Login Gate -->
