@@ -223,6 +223,7 @@
     <div class="tabs">
       <button class="tab-btn active" id="tabAll">全校學生參與活動總表（794 人）</button>
       <button class="tab-btn" id="tabMulti">跨團隊一人多職學生名單（67 人）</button>
+      <button class="tab-btn" id="tabTraj">中五及中六參與軌跡（246 人）</button>
     </div>
 
     <section class="panel" id="panelAll">
@@ -285,6 +286,34 @@
         </table>
       </div>
     </section>
+
+    <section class="panel hidden" id="panelTraj">
+      <div class="toolbar">
+        <input type="text" id="trajSearch" class="input" placeholder="搜尋姓名、班別、活動或社名..." />
+        <select id="trajGradeFilter" class="select">
+          <option value="ALL">全部 (S5＋S6 共246人)</option>
+          <option value="S5">只看 S5 (130人)</option>
+          <option value="S6">只看 S6 (116人)</option>
+        </select>
+        <select id="trajClassFilter" class="select"><option value="ALL">全部班別</option></select>
+        <select id="trajTagFilter" class="select"><option value="ALL">全部軌跡類型</option></select>
+        <span class="count-info" id="trajCountInfo"></span>
+      </div>
+      <div class="col-picker" id="trajColPicker">
+        <strong>顯示歷年明細欄位：</strong>
+        <label><input type="checkbox" data-col="en" /> 英文姓名</label>
+        <label><input type="checkbox" data-col="earlyEca" /> 22-23 / 23-24 ECA</label>
+        <label><input type="checkbox" data-col="eca2426" checked /> 24-25 / 25-26 / 26-27 ECA</label>
+        <label><input type="checkbox" data-col="house2425" checked /> 24-25 / 25-26 領袖及六社職務</label>
+        <label><input type="checkbox" data-col="lead26" checked /> 26-27 領袖及學會職務</label>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead id="trajHead"></thead>
+          <tbody id="trajBody"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
   <script type="module">
@@ -309,6 +338,7 @@
     provider.setCustomParameters({ hd: "qmss.edu.hk", prompt: "select_account" });
 
     let DATA = null;
+    let TRAJ_DATA = null;
     const allState = {
       search: "", cls: "ALL", actFilter: "ALL",
       sortKey: "clsno", sortDir: "asc",
@@ -318,6 +348,11 @@
       search: "", grade: "ALL", type: "ALL",
       sortKey: "cnt", sortDir: "desc",
       cols: { en: false, sex: false, eca: false }
+    };
+    const trajState = {
+      q: "", grade: "ALL", cls: "ALL", tag: "ALL",
+      sortKey: "clsno", sortDir: "asc",
+      cols: { en: false, earlyEca: false, eca2426: true, house2425: true, lead26: true }
     };
 
     const loginGate = document.getElementById("loginGate");
@@ -365,6 +400,12 @@
           return;
         }
         DATA = snap.data();
+        try {
+          const tSnap = await getDoc(doc(db, "eca_staff_2627", "s5_s6_trajectory_v1"));
+          TRAJ_DATA = tSnap.exists() ? tSnap.data().students : [];
+        } catch (te) {
+          TRAJ_DATA = [];
+        }
         loginGate.classList.add("hidden");
         mainApp.classList.remove("hidden");
         initAppUI();
@@ -374,21 +415,16 @@
     });
 
     let uiInitialized = false;
+    function switchTab(activeId, panelId) {
+      ["tabAll", "tabMulti", "tabTraj"].forEach(id => document.getElementById(id).classList.toggle("active", id === activeId));
+      ["panelAll", "panelMulti", "panelTraj"].forEach(id => document.getElementById(id).classList.toggle("hidden", id !== panelId));
+    }
     function initAppUI() {
       if (!uiInitialized) {
         uiInitialized = true;
-        document.getElementById("tabAll").addEventListener("click", () => {
-          document.getElementById("tabAll").classList.add("active");
-          document.getElementById("tabMulti").classList.remove("active");
-          document.getElementById("panelAll").classList.remove("hidden");
-          document.getElementById("panelMulti").classList.add("hidden");
-        });
-        document.getElementById("tabMulti").addEventListener("click", () => {
-          document.getElementById("tabMulti").classList.add("active");
-          document.getElementById("tabAll").classList.remove("active");
-          document.getElementById("panelMulti").classList.remove("hidden");
-          document.getElementById("panelAll").classList.add("hidden");
-        });
+        document.getElementById("tabAll").addEventListener("click", () => switchTab("tabAll", "panelAll"));
+        document.getElementById("tabMulti").addEventListener("click", () => switchTab("tabMulti", "panelMulti"));
+        document.getElementById("tabTraj").addEventListener("click", () => switchTab("tabTraj", "panelTraj"));
         const clsSel = document.getElementById("allClassFilter");
         [...new Set(DATA.allStudents.map(s => s.cls))].forEach(c => {
           const opt = document.createElement("option");
@@ -407,9 +443,22 @@
         document.querySelectorAll("#multiColPicker input").forEach(cb => {
           cb.addEventListener("change", () => { multiState.cols[cb.dataset.col] = cb.checked; renderMulti(); });
         });
+
+        const tClsSel = document.getElementById("trajClassFilter");
+        [...new Set(TRAJ_DATA.map(s => s.class))].forEach(c => { const o = document.createElement("option"); o.value = c; o.textContent = c; tClsSel.appendChild(o); });
+        const tTagSel = document.getElementById("trajTagFilter");
+        [...new Set(TRAJ_DATA.map(s => s.tag))].forEach(t => { const o = document.createElement("option"); o.value = t; o.textContent = t; tTagSel.appendChild(o); });
+        document.getElementById("trajSearch").addEventListener("input", e => { trajState.q = e.target.value.trim().toLowerCase(); renderTraj(); });
+        document.getElementById("trajGradeFilter").addEventListener("change", e => { trajState.grade = e.target.value; renderTraj(); });
+        tClsSel.addEventListener("change", e => { trajState.cls = e.target.value; renderTraj(); });
+        tTagSel.addEventListener("change", e => { trajState.tag = e.target.value; renderTraj(); });
+        document.querySelectorAll("#trajColPicker input").forEach(cb => {
+          cb.addEventListener("change", () => { trajState.cols[cb.dataset.col] = cb.checked; renderTraj(); });
+        });
       }
       renderAll();
       renderMulti();
+      renderTraj();
     }
 
     function clsCmp(a, b) {
@@ -536,6 +585,68 @@
         if (multiState.cols.sex) cells.push(`<td class="c">${s.sex}</td>`);
         cells.push(`<td class="r"><strong>${s.cnt}</strong></td>`, `<td class="nowrap">${s.combo}</td>`, `<td>${s.roles}</td>`);
         if (multiState.cols.eca) cells.push(`<td>${s.ecaAct || '<span class="muted">—</span>'}</td>`);
+        return `<tr>${cells.join("")}</tr>`;
+      }).join("");
+    }
+
+    function renderTraj() {
+      if (!TRAJ_DATA || TRAJ_DATA.length === 0) {
+        document.getElementById("trajCountInfo").textContent = "尚未匯入軌跡資料 (s5_s6_trajectory_v1)";
+        document.getElementById("trajHead").innerHTML = "";
+        document.getElementById("trajBody").innerHTML = `<tr><td colspan="8" class="c" style="padding:24px;color:#64748b;">Firestore 尚未匯入 s5_s6_trajectory_v1，請先執行本地匯入工具上傳資料。</td></tr>`;
+        return;
+      }
+      const cols = [
+        { key: "clsno", label: "班別" }, { key: "no", label: "學號" }, { key: "chname", label: "中文姓名" }
+      ];
+      if (trajState.cols.en) cols.push({ key: "enname", label: "英文姓名" });
+      cols.push({ key: "tag", label: "發展至中五軌跡" }, { key: "ecaYrs", label: "ECA年數" }, { key: "leadYrs", label: "領袖年數" }, { key: "hiTier", label: "3年最高層級" }, { key: "tierProg", label: "層級演變" });
+      if (trajState.cols.earlyEca) cols.push({ key: "e22", label: "22-23 ECA" }, { key: "e23", label: "23-24 ECA" });
+      if (trajState.cols.eca2426) cols.push({ key: "e24", label: "24-25 ECA" }, { key: "e25", label: "25-26 ECA" }, { key: "e26", label: "26-27 ECA" });
+      if (trajState.cols.house2425) cols.push({ key: "h24", label: "24-25 領袖及六社" }, { key: "h25", label: "25-26 領袖及六社" });
+      if (trajState.cols.lead26) cols.push({ key: "l26", label: "26-27 領袖及學會職務" });
+
+      const head = document.getElementById("trajHead");
+      head.innerHTML = "<tr>" + cols.map(c => {
+        const arr = trajState.sortKey === c.key ? (trajState.sortDir === "asc" ? " ▲" : " ▼") : "";
+        return `<th data-key="${c.key}">${c.label}${arr}</th>`;
+      }).join("") + "</tr>";
+      head.querySelectorAll("th").forEach(th => {
+        th.addEventListener("click", () => {
+          const k = th.dataset.key;
+          if (trajState.sortKey === k) trajState.sortDir = trajState.sortDir === "asc" ? "desc" : "asc";
+          else { trajState.sortKey = k; trajState.sortDir = (k === "ecaYrs" || k === "leadYrs") ? "desc" : "asc"; }
+          renderTraj();
+        });
+      });
+
+      let rows = TRAJ_DATA.filter(s => {
+        if (trajState.grade !== "ALL" && s.grade !== trajState.grade) return false;
+        if (trajState.cls !== "ALL" && s.class !== trajState.cls) return false;
+        if (trajState.tag !== "ALL" && s.tag !== trajState.tag) return false;
+        if (trajState.q) {
+          const hay = `${s.class}${s.no} ${s.chname} ${s.enname} ${s.tag} ${s.e22} ${s.e23} ${s.e24} ${s.e25} ${s.e26} ${s.h24} ${s.h25} ${s.l26}`.toLowerCase();
+          if (!hay.includes(trajState.q)) return false;
+        }
+        return true;
+      });
+      const dir = trajState.sortDir === "asc" ? 1 : -1;
+      rows.sort((a, b) => {
+        const k = trajState.sortKey;
+        if (k === "clsno") return dir * (a.class !== b.class ? a.class.localeCompare(b.class) : a.no - b.no);
+        if (k === "no" || k === "ecaYrs" || k === "leadYrs") return dir * (a[k] - b[k]);
+        return dir * String(a[k]).localeCompare(String(b[k]), "zh-Hant");
+      });
+
+      document.getElementById("trajCountInfo").textContent = `顯示 ${rows.length} / ${TRAJ_DATA.length} 人`;
+      document.getElementById("trajBody").innerHTML = rows.map(s => {
+        const cells = [`<td class="c">${s.class}</td>`, `<td class="c">${s.no}</td>`, `<td class="nowrap"><strong>${s.chname}</strong></td>`];
+        if (trajState.cols.en) cells.push(`<td class="nowrap">${s.enname}</td>`);
+        cells.push(`<td class="nowrap">${s.tag}</td>`, `<td class="r">${s.ecaYrs}</td>`, `<td class="r">${s.leadYrs}</td>`, `<td class="c">${s.hiTier}</td>`, `<td class="nowrap">${s.tierProg}</td>`);
+        if (trajState.cols.earlyEca) cells.push(`<td>${s.e22 || '<span class="muted">—</span>'}</td>`, `<td>${s.e23 || '<span class="muted">—</span>'}</td>`);
+        if (trajState.cols.eca2426) cells.push(`<td>${s.e24 || '<span class="muted">—</span>'}</td>`, `<td>${s.e25 || '<span class="muted">—</span>'}</td>`, `<td>${s.e26 || '<span class="muted">—</span>'}</td>`);
+        if (trajState.cols.house2425) cells.push(`<td>${s.h24 || '<span class="muted">—</span>'}</td>`, `<td>${s.h25 || '<span class="muted">—</span>'}</td>`);
+        if (trajState.cols.lead26) cells.push(`<td>${s.l26 || '<span class="muted">—</span>'}</td>`);
         return `<tr>${cells.join("")}</tr>`;
       }).join("");
     }
