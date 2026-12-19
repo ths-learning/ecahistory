@@ -224,7 +224,7 @@
       <button class="tab-btn active" id="tabAll">全校學生參與活動總表（794 人）</button>
       <button class="tab-btn" id="tabMulti">跨團隊一人多職學生名單（67 人）</button>
       <button class="tab-btn" id="tabTraj">中五及中六參與軌跡（246 人）</button>
-      <button class="tab-btn" id="tabClubs">歷屆學會及領袖名單（241 人次）</button>
+      <button class="tab-btn" id="tabClubs">歷屆學會及領袖名單（274 人次）</button>
     </div>
 
     <section class="panel" id="panelAll">
@@ -307,6 +307,7 @@
         <label><input type="checkbox" data-col="eca2426" checked /> 24-25 / 25-26 / 26-27 ECA</label>
         <label><input type="checkbox" data-col="house2425" checked /> 24-25 / 25-26 領袖及六社職務</label>
         <label><input type="checkbox" data-col="lead26" checked /> 26-27 領袖及學會職務</label>
+        <button type="button" id="syncTrajBtn" class="btn-out" style="margin-left:auto;background:var(--primary);border-color:var(--primary);">🔄 同步學會名單至軌跡並儲存</button>
       </div>
       <div class="table-wrap">
         <table>
@@ -323,6 +324,7 @@
           <option value="ALL">全部學年</option>
           <option value="2023-2024">2023-2024</option>
           <option value="2024-2025">2024-2025</option>
+          <option value="2025-2026">2025-2026</option>
           <option value="2026-2027">2026-2027</option>
         </select>
         <select id="clubsNameFilter" class="select"><option value="ALL">全部學會／團隊</option></select>
@@ -532,19 +534,63 @@
             [...new Set(CLUBS_DATA.map(r => r.club))].sort((a, b) => a.localeCompare(b, "zh-Hant")).forEach(c => {
               const o = document.createElement("option"); o.value = c; o.textContent = c; cNameSel.appendChild(o);
             });
+            syncClubsToTrajectory();
             renderClubs();
-            alert(`已成功匯入 ${CLUBS_DATA.length} 筆歷屆學會名單至 Firestore！`);
+            renderTraj();
+            alert(`已成功匯入 ${CLUBS_DATA.length} 筆歷屆學會名單至 Firestore，並已即時合併至「中五及中六參與軌跡」！`);
           } catch (err) {
             alert("匯入失敗：" + err.message);
           } finally {
             e.target.value = "";
           }
         });
+        document.getElementById("syncTrajBtn").addEventListener("click", async () => {
+          const updated = syncClubsToTrajectory();
+          renderTraj();
+          if (!TRAJ_DATA || TRAJ_DATA.length === 0) return;
+          try {
+            await setDoc(doc(db, "eca_staff_2627", "s5_s6_trajectory_v1"), { students: TRAJ_DATA });
+            alert(`已同步合併 ${updated} 筆學會／學生會職務紀錄，並已寫入 Firestore (s5_s6_trajectory_v1)！`);
+          } catch (err) {
+            alert(`已於頁面即時合併 ${updated} 筆紀錄，但寫入 Firestore 失敗：${err.message}`);
+          }
+        });
       }
+      syncClubsToTrajectory();
       renderAll();
       renderMulti();
       renderTraj();
       renderClubs();
+    }
+
+    function syncClubsToTrajectory() {
+      if (!TRAJ_DATA || !CLUBS_DATA || CLUBS_DATA.length === 0) return 0;
+      let added = 0;
+      const byName = new Map();
+      CLUBS_DATA.forEach(r => {
+        const key = (r.name || "").replace(/\s+/g, "");
+        if (!key) return;
+        if (!byName.has(key)) byName.set(key, []);
+        byName.get(key).push(r);
+      });
+      const appendField = (cur, label, clubName) => {
+        const base = (cur || "").trim();
+        if (base.includes(clubName)) return base;
+        added++;
+        return base ? `${base}；${label}` : label;
+      };
+      TRAJ_DATA.forEach(s => {
+        const key = (s.chname || "").replace(/\s+/g, "");
+        const matches = byName.get(key);
+        if (!matches) return;
+        matches.forEach(m => {
+          const lbl = m.role ? `${m.club}(${m.role})` : m.club;
+          if (m.year === "2024-2025") s.h24 = appendField(s.h24, lbl, m.club);
+          else if (m.year === "2025-2026") s.h25 = appendField(s.h25, lbl, m.club);
+          else if (m.year === "2026-2027") s.l26 = appendField(s.l26, lbl, m.club);
+        });
+      });
+      return added;
     }
 
     function clsCmp(a, b) {

@@ -457,12 +457,12 @@
     <section class="card" id="clubsHistoryCard">
       <div class="card-header">
         <div>
-          <h2 class="card-title">表 3：歷屆學會及領袖團隊幹事統計（2023–2024、2024–2025、2026–2027）</h2>
-          <div class="card-subtitle">依《學會名單》整理（已去識別化，不含任何學生姓名、班別或學號）</div>
+          <h2 class="card-title">表 3：歷屆學會及領袖團隊幹事統計（2023–2024 至 2026–2027）</h2>
+          <div class="card-subtitle">依《學會名單》（工作表1＋工作表2學生會歷屆名單）整理（已去識別化，不含任何學生姓名、班別或學號）</div>
         </div>
         <div class="inline-controls">
           <select id="chYearFilter" class="select-sm">
-            <option value="ALL">全部學年（3 屆合計）</option>
+            <option value="ALL">全部學年（4 屆合計）</option>
           </select>
           <select id="chCatFilter" class="select-sm">
             <option value="ALL">全部團隊類別</option>
@@ -495,6 +495,7 @@
               <th>類別</th>
               <th>2023-2024</th>
               <th>2024-2025</th>
+              <th>2025-2026</th>
               <th>2026-2027</th>
               <th>合計人次</th>
               <th>核心正職</th>
@@ -774,8 +775,8 @@
         const uids = new Set(recs.map(r => r[4]));
         const alsoEca = [...uids].filter(u => ecaUids.has(u)).length;
 
-        // Overlay 2026-2027 counts from 學會名單 (CH_DATA) when available and sex filter is ALL
-        if (CH_DATA && sexFilter === null) {
+        // Overlay 2026-2027 counts from 學會名單 (CH_DATA) when available and sex filter is ALL (skip 學生會 since leaders_data already has 12 with sex/grade)
+        if (CH_DATA && sexFilter === null && o.name !== "學生會") {
           const y26 = CH_DATA.years.indexOf("2026-2027");
           const cIdx = CH_DATA.clubs.findIndex(c => c.name === o.name);
           if (y26 !== -1 && cIdx !== -1) {
@@ -1179,7 +1180,7 @@
 
       // Club by year chart
       const clubIndices = [...activeClubs].sort((a, b) => a - b);
-      const yearColors = ["#94a3b8", "#3b82f6", "#0f766e"];
+      const yearColors = ["#94a3b8", "#3b82f6", "#f59e0b", "#0f766e"];
       if (chCharts.club) chCharts.club.destroy();
       chCharts.club = new Chart(document.getElementById("chClubChart"), {
         type: "bar",
@@ -1220,6 +1221,7 @@
         const y0 = recs.filter(r => r[0] === 0).length;
         const y1 = recs.filter(r => r[0] === 1).length;
         const y2 = recs.filter(r => r[0] === 2).length;
+        const y3 = recs.filter(r => r[0] === 3).length;
         const rg0 = recs.filter(r => r[3] === 0).length;
         const rg1 = recs.filter(r => r[3] === 1).length;
         const rg2 = recs.filter(r => r[3] === 2).length;
@@ -1230,6 +1232,7 @@
           <td class="num ${y0 === 0 ? "muted" : ""}">${y0 || "—"}</td>
           <td class="num ${y1 === 0 ? "muted" : ""}">${y1 || "—"}</td>
           <td class="num ${y2 === 0 ? "muted" : ""}">${y2 || "—"}</td>
+          <td class="num ${y3 === 0 ? "muted" : ""}">${y3 || "—"}</td>
           <td class="num"><strong>${recs.length}</strong></td>
           <td class="num ${rg0 === 0 ? "muted" : ""}">${rg0 || "—"}</td>
           <td class="num ${rg1 === 0 ? "muted" : ""}">${rg1 || "—"}</td>
@@ -1237,18 +1240,19 @@
           <td class="num ${rg3 === 0 ? "muted" : ""}">${rg3 || "—"}</td>
         </tr>`;
       }).join("");
-      tbody.innerHTML = rowsHtml || `<tr><td colspan="10" class="center muted" style="padding:18px;">無符合條件的紀錄</td></tr>`;
+      tbody.innerHTML = rowsHtml || `<tr><td colspan="11" class="center muted" style="padding:18px;">無符合條件的紀錄</td></tr>`;
 
       const ty0 = filtered.filter(r => r[0] === 0).length;
       const ty1 = filtered.filter(r => r[0] === 1).length;
       const ty2 = filtered.filter(r => r[0] === 2).length;
+      const ty3 = filtered.filter(r => r[0] === 3).length;
       const trg0 = filtered.filter(r => r[3] === 0).length;
       const trg1 = filtered.filter(r => r[3] === 1).length;
       const trg2 = filtered.filter(r => r[3] === 2).length;
       const trg3 = filtered.filter(r => r[3] === 3).length;
       document.getElementById("chTableFoot").innerHTML = `<tr>
         <td class="center">合計</td><td class="center">—</td>
-        <td class="num">${ty0}</td><td class="num">${ty1}</td><td class="num">${ty2}</td>
+        <td class="num">${ty0}</td><td class="num">${ty1}</td><td class="num">${ty2}</td><td class="num">${ty3}</td>
         <td class="num">${filtered.length}</td>
         <td class="num">${trg0}</td><td class="num">${trg1}</td><td class="num">${trg2}</td><td class="num">${trg3}</td>
       </tr>`;
