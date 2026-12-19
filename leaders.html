@@ -453,6 +453,62 @@
       </div>
     </section>
 
+    <!-- Table 3: Historical Clubs & Leadership Societies (Anonymized) -->
+    <section class="card" id="clubsHistoryCard">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">表 3：歷屆學會及領袖團隊幹事統計（2023–2024、2024–2025、2026–2027）</h2>
+          <div class="card-subtitle">依《學會名單》整理（已去識別化，不含任何學生姓名、班別或學號）</div>
+        </div>
+        <div class="inline-controls">
+          <select id="chYearFilter" class="select-sm">
+            <option value="ALL">全部學年（3 屆合計）</option>
+          </select>
+          <select id="chCatFilter" class="select-sm">
+            <option value="ALL">全部團隊類別</option>
+            <option value="學科學會">學科學會</option>
+            <option value="領袖／大使團隊">領袖／大使團隊</option>
+            <option value="學生會">學生會</option>
+          </select>
+        </div>
+      </div>
+      <div class="kpi-grid" id="chKpis" style="margin-bottom:14px;"></div>
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="card" style="box-shadow:none;background:#f8fafc;">
+          <div class="card-header" style="margin-bottom:8px;">
+            <h3 class="card-title" style="font-size:0.95rem;">各學會／團隊歷年幹事人數對比</h3>
+          </div>
+          <div class="chart-box"><canvas id="chClubChart"></canvas></div>
+        </div>
+        <div class="card" style="box-shadow:none;background:#f8fafc;">
+          <div class="card-header" style="margin-bottom:8px;">
+            <h3 class="card-title" style="font-size:0.95rem;">年級分佈（含部分未註明班別紀錄）</h3>
+          </div>
+          <div class="chart-box"><canvas id="chGradeChart"></canvas></div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>學會／團隊名稱</th>
+              <th>類別</th>
+              <th>2023-2024</th>
+              <th>2024-2025</th>
+              <th>2026-2027</th>
+              <th>合計人次</th>
+              <th>核心正職</th>
+              <th>核心副職／組長</th>
+              <th>幹事／委員</th>
+              <th>大使／成員</th>
+            </tr>
+          </thead>
+          <tbody id="chTableBody"></tbody>
+          <tfoot id="chTableFoot"></tfoot>
+        </table>
+      </div>
+    </section>
+
     <div class="footer-note">
       資料來源：2026-2027 恆常課外活動紀錄（579 人次）及 26-27 學生領袖總名單（297 職位人次）｜ 不含任何學生個人資料
     </div>
@@ -1050,6 +1106,133 @@
     }
 
     loadData();
+    loadClubsHistory();
+
+    let CH_DATA = null;
+    const chCharts = {};
+    async function loadClubsHistory() {
+      try {
+        const resp = await fetch("./clubs_history_data.json?v=20261219", { cache: "no-store" });
+        if (!resp.ok) return;
+        CH_DATA = await resp.json();
+        const ySel = document.getElementById("chYearFilter");
+        CH_DATA.years.forEach(y => {
+          const opt = document.createElement("option");
+          opt.value = y;
+          opt.textContent = y + " 學年";
+          ySel.appendChild(opt);
+        });
+        ySel.addEventListener("change", renderClubsHistory);
+        document.getElementById("chCatFilter").addEventListener("change", renderClubsHistory);
+        renderClubsHistory();
+      } catch (e) {
+        console.warn("clubs_history_data load failed:", e);
+      }
+    }
+
+    function renderClubsHistory() {
+      if (!CH_DATA) return;
+      const yFilter = document.getElementById("chYearFilter").value;
+      const cFilter = document.getElementById("chCatFilter").value;
+      const yIdxFilter = yFilter === "ALL" ? -1 : CH_DATA.years.indexOf(yFilter);
+
+      const filtered = CH_DATA.records.filter(r => {
+        if (yIdxFilter !== -1 && r[0] !== yIdxFilter) return false;
+        const club = CH_DATA.clubs[r[1]];
+        if (cFilter !== "ALL" && club.cat !== cFilter) return false;
+        return true;
+      });
+
+      const activeClubs = new Set(filtered.map(r => r[1]));
+      const activeYears = new Set(filtered.map(r => r[0]));
+      const coreCnt = filtered.filter(r => r[3] === 0 || r[3] === 1).length;
+      const seniorCnt = filtered.filter(r => r[2] >= 3 && r[2] <= 5).length;
+      const knownGradeCnt = filtered.filter(r => r[2] <= 5).length;
+      const seniorPct = knownGradeCnt > 0 ? (seniorCnt / knownGradeCnt * 100).toFixed(1) + "%" : "—";
+
+      document.getElementById("chKpis").innerHTML = `
+        <div class="kpi-card c-blue"><div class="kpi-label">篩選職位總人次</div><div class="kpi-val">${filtered.length}</div><div class="kpi-sub">全部共 ${CH_DATA.meta.totalRecords} 筆</div></div>
+        <div class="kpi-card c-teal"><div class="kpi-label">涵蓋學會／團隊</div><div class="kpi-val">${activeClubs.size}</div><div class="kpi-sub">涵蓋 ${activeYears.size} 個學年</div></div>
+        <div class="kpi-card c-amber"><div class="kpi-label">核心正副職／組長</div><div class="kpi-val">${coreCnt}</div><div class="kpi-sub">佔 ${filtered.length ? (coreCnt / filtered.length * 100).toFixed(1) : 0}%</div></div>
+        <div class="kpi-card c-purple"><div class="kpi-label">高中 (S4–S6) 佔比</div><div class="kpi-val">${seniorPct}</div><div class="kpi-sub">已知年級 ${knownGradeCnt} 人中佔 ${seniorCnt} 人</div></div>
+      `;
+
+      // Club by year chart
+      const clubIndices = [...activeClubs].sort((a, b) => a - b);
+      const yearColors = ["#94a3b8", "#3b82f6", "#0f766e"];
+      if (chCharts.club) chCharts.club.destroy();
+      chCharts.club = new Chart(document.getElementById("chClubChart"), {
+        type: "bar",
+        data: {
+          labels: clubIndices.map(ci => CH_DATA.clubs[ci].name),
+          datasets: CH_DATA.years.map((yr, yi) => ({
+            label: yr,
+            data: clubIndices.map(ci => filtered.filter(r => r[1] === ci && r[0] === yi).length),
+            backgroundColor: yearColors[yi % yearColors.length],
+            borderRadius: 4
+          }))
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+
+      // Grade chart
+      const gradeCounts = CH_DATA.grades.map((_, gi) => filtered.filter(r => r[2] === gi).length);
+      if (chCharts.grade) chCharts.grade.destroy();
+      chCharts.grade = new Chart(document.getElementById("chGradeChart"), {
+        type: "bar",
+        data: {
+          labels: CH_DATA.grades,
+          datasets: [{
+            label: "人數",
+            data: gradeCounts,
+            backgroundColor: ["#1e3a8a", "#2563eb", "#0ea5e9", "#10b981", "#f59e0b", "#ef4444", "#94a3b8"],
+            borderRadius: 4
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+
+      // Table
+      const tbody = document.getElementById("chTableBody");
+      const rowsHtml = clubIndices.map(ci => {
+        const club = CH_DATA.clubs[ci];
+        const recs = filtered.filter(r => r[1] === ci);
+        const y0 = recs.filter(r => r[0] === 0).length;
+        const y1 = recs.filter(r => r[0] === 1).length;
+        const y2 = recs.filter(r => r[0] === 2).length;
+        const rg0 = recs.filter(r => r[3] === 0).length;
+        const rg1 = recs.filter(r => r[3] === 1).length;
+        const rg2 = recs.filter(r => r[3] === 2).length;
+        const rg3 = recs.filter(r => r[3] === 3).length;
+        return `<tr>
+          <td><strong>${club.name}</strong></td>
+          <td class="center"><span class="badge b-acad">${club.cat}</span></td>
+          <td class="num ${y0 === 0 ? "muted" : ""}">${y0 || "—"}</td>
+          <td class="num ${y1 === 0 ? "muted" : ""}">${y1 || "—"}</td>
+          <td class="num ${y2 === 0 ? "muted" : ""}">${y2 || "—"}</td>
+          <td class="num"><strong>${recs.length}</strong></td>
+          <td class="num ${rg0 === 0 ? "muted" : ""}">${rg0 || "—"}</td>
+          <td class="num ${rg1 === 0 ? "muted" : ""}">${rg1 || "—"}</td>
+          <td class="num ${rg2 === 0 ? "muted" : ""}">${rg2 || "—"}</td>
+          <td class="num ${rg3 === 0 ? "muted" : ""}">${rg3 || "—"}</td>
+        </tr>`;
+      }).join("");
+      tbody.innerHTML = rowsHtml || `<tr><td colspan="10" class="center muted" style="padding:18px;">無符合條件的紀錄</td></tr>`;
+
+      const ty0 = filtered.filter(r => r[0] === 0).length;
+      const ty1 = filtered.filter(r => r[0] === 1).length;
+      const ty2 = filtered.filter(r => r[0] === 2).length;
+      const trg0 = filtered.filter(r => r[3] === 0).length;
+      const trg1 = filtered.filter(r => r[3] === 1).length;
+      const trg2 = filtered.filter(r => r[3] === 2).length;
+      const trg3 = filtered.filter(r => r[3] === 3).length;
+      document.getElementById("chTableFoot").innerHTML = `<tr>
+        <td class="center">合計</td><td class="center">—</td>
+        <td class="num">${ty0}</td><td class="num">${ty1}</td><td class="num">${ty2}</td>
+        <td class="num">${filtered.length}</td>
+        <td class="num">${trg0}</td><td class="num">${trg1}</td><td class="num">${trg2}</td><td class="num">${trg3}</td>
+      </tr>`;
+    }
   </script>
 </body>
 </html>

@@ -224,6 +224,7 @@
       <button class="tab-btn active" id="tabAll">全校學生參與活動總表（794 人）</button>
       <button class="tab-btn" id="tabMulti">跨團隊一人多職學生名單（67 人）</button>
       <button class="tab-btn" id="tabTraj">中五及中六參與軌跡（246 人）</button>
+      <button class="tab-btn" id="tabClubs">歷屆學會及領袖名單（241 人次）</button>
     </div>
 
     <section class="panel" id="panelAll">
@@ -314,12 +315,51 @@
         </table>
       </div>
     </section>
+
+    <section class="panel hidden" id="panelClubs">
+      <div class="toolbar">
+        <input type="text" id="clubsSearch" class="input" placeholder="搜尋姓名、班別、學會或崗位..." />
+        <select id="clubsYearFilter" class="select">
+          <option value="ALL">全部學年</option>
+          <option value="2023-2024">2023-2024</option>
+          <option value="2024-2025">2024-2025</option>
+          <option value="2026-2027">2026-2027</option>
+        </select>
+        <select id="clubsNameFilter" class="select"><option value="ALL">全部學會／團隊</option></select>
+        <select id="clubsGradeFilter" class="select">
+          <option value="ALL">全部年級</option>
+          <option value="S1">S1</option>
+          <option value="S2">S2</option>
+          <option value="S3">S3</option>
+          <option value="S4">S4</option>
+          <option value="S5">S5</option>
+          <option value="S6">S6</option>
+          <option value="未知">未註明班別</option>
+        </select>
+        <span class="count-info" id="clubsCountInfo"></span>
+      </div>
+      <div class="col-picker" id="clubsColPicker">
+        <strong>顯示選項：</strong>
+        <label><input type="checkbox" data-col="en" /> 英文姓名</label>
+        <label><input type="checkbox" data-col="roleGroup" checked /> 職級分類</label>
+        <label style="margin-left:auto;cursor:pointer;color:var(--primary);font-weight:700;">
+          📤 匯入／更新名單 JSON
+          <input type="file" id="clubsImportInput" accept=".json" style="display:none;" />
+        </label>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead id="clubsHead"></thead>
+          <tbody id="clubsBody"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
     // TODO: 請貼上您的 Firebase 專案設定 (firebaseConfig)
     const firebaseConfig = {
@@ -339,6 +379,12 @@
 
     let DATA = null;
     let TRAJ_DATA = null;
+    let CLUBS_DATA = null;
+    const clubsState = {
+      q: "", year: "ALL", club: "ALL", grade: "ALL",
+      sortKey: "year", sortDir: "desc",
+      cols: { en: false, roleGroup: true }
+    };
     const allState = {
       search: "", cls: "ALL", actFilter: "ALL",
       sortKey: "clsno", sortDir: "asc",
@@ -406,6 +452,12 @@
         } catch (te) {
           TRAJ_DATA = [];
         }
+        try {
+          const cSnap = await getDoc(doc(db, "eca_staff_2627", "clubs_roster_v1"));
+          CLUBS_DATA = cSnap.exists() ? (cSnap.data().records || []) : [];
+        } catch (ce) {
+          CLUBS_DATA = [];
+        }
         loginGate.classList.add("hidden");
         mainApp.classList.remove("hidden");
         initAppUI();
@@ -416,8 +468,8 @@
 
     let uiInitialized = false;
     function switchTab(activeId, panelId) {
-      ["tabAll", "tabMulti", "tabTraj"].forEach(id => document.getElementById(id).classList.toggle("active", id === activeId));
-      ["panelAll", "panelMulti", "panelTraj"].forEach(id => document.getElementById(id).classList.toggle("hidden", id !== panelId));
+      ["tabAll", "tabMulti", "tabTraj", "tabClubs"].forEach(id => document.getElementById(id).classList.toggle("active", id === activeId));
+      ["panelAll", "panelMulti", "panelTraj", "panelClubs"].forEach(id => document.getElementById(id).classList.toggle("hidden", id !== panelId));
     }
     function initAppUI() {
       if (!uiInitialized) {
@@ -425,6 +477,7 @@
         document.getElementById("tabAll").addEventListener("click", () => switchTab("tabAll", "panelAll"));
         document.getElementById("tabMulti").addEventListener("click", () => switchTab("tabMulti", "panelMulti"));
         document.getElementById("tabTraj").addEventListener("click", () => switchTab("tabTraj", "panelTraj"));
+        document.getElementById("tabClubs").addEventListener("click", () => switchTab("tabClubs", "panelClubs"));
         const clsSel = document.getElementById("allClassFilter");
         [...new Set(DATA.allStudents.map(s => s.cls))].forEach(c => {
           const opt = document.createElement("option");
@@ -455,10 +508,43 @@
         document.querySelectorAll("#trajColPicker input").forEach(cb => {
           cb.addEventListener("change", () => { trajState.cols[cb.dataset.col] = cb.checked; renderTraj(); });
         });
+
+        const cNameSel = document.getElementById("clubsNameFilter");
+        [...new Set((CLUBS_DATA || []).map(r => r.club))].sort((a, b) => a.localeCompare(b, "zh-Hant")).forEach(c => {
+          const o = document.createElement("option"); o.value = c; o.textContent = c; cNameSel.appendChild(o);
+        });
+        document.getElementById("clubsSearch").addEventListener("input", e => { clubsState.q = e.target.value.trim().toLowerCase(); renderClubs(); });
+        document.getElementById("clubsYearFilter").addEventListener("change", e => { clubsState.year = e.target.value; renderClubs(); });
+        cNameSel.addEventListener("change", e => { clubsState.club = e.target.value; renderClubs(); });
+        document.getElementById("clubsGradeFilter").addEventListener("change", e => { clubsState.grade = e.target.value; renderClubs(); });
+        document.querySelectorAll("#clubsColPicker input[type=checkbox]").forEach(cb => {
+          cb.addEventListener("change", () => { clubsState.cols[cb.dataset.col] = cb.checked; renderClubs(); });
+        });
+        document.getElementById("clubsImportInput").addEventListener("change", async (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          try {
+            const payload = JSON.parse(await file.text());
+            if (!Array.isArray(payload.records)) throw new Error("JSON 格式錯誤（缺少 records 陣列）");
+            await setDoc(doc(db, "eca_staff_2627", "clubs_roster_v1"), payload);
+            CLUBS_DATA = payload.records;
+            cNameSel.innerHTML = '<option value="ALL">全部學會／團隊</option>';
+            [...new Set(CLUBS_DATA.map(r => r.club))].sort((a, b) => a.localeCompare(b, "zh-Hant")).forEach(c => {
+              const o = document.createElement("option"); o.value = c; o.textContent = c; cNameSel.appendChild(o);
+            });
+            renderClubs();
+            alert(`已成功匯入 ${CLUBS_DATA.length} 筆歷屆學會名單至 Firestore！`);
+          } catch (err) {
+            alert("匯入失敗：" + err.message);
+          } finally {
+            e.target.value = "";
+          }
+        });
       }
       renderAll();
       renderMulti();
       renderTraj();
+      renderClubs();
     }
 
     function clsCmp(a, b) {
@@ -647,6 +733,71 @@
         if (trajState.cols.eca2426) cells.push(`<td>${s.e24 || '<span class="muted">—</span>'}</td>`, `<td>${s.e25 || '<span class="muted">—</span>'}</td>`, `<td>${s.e26 || '<span class="muted">—</span>'}</td>`);
         if (trajState.cols.house2425) cells.push(`<td>${s.h24 || '<span class="muted">—</span>'}</td>`, `<td>${s.h25 || '<span class="muted">—</span>'}</td>`);
         if (trajState.cols.lead26) cells.push(`<td>${s.l26 || '<span class="muted">—</span>'}</td>`);
+        return `<tr>${cells.join("")}</tr>`;
+      }).join("");
+    }
+
+    function renderClubs() {
+      if (!CLUBS_DATA || CLUBS_DATA.length === 0) {
+        document.getElementById("clubsCountInfo").textContent = "尚未匯入歷屆學會名單 (clubs_roster_v1)";
+        document.getElementById("clubsHead").innerHTML = "";
+        document.getElementById("clubsBody").innerHTML = `<tr><td colspan="7" class="c" style="padding:24px;color:#64748b;">Firestore 尚未匯入 <code>clubs_roster_v1</code>，請點擊上方「📤 匯入／更新名單 JSON」選取本地的 <code>clubs_roster_v1.json</code> 上傳。</td></tr>`;
+        return;
+      }
+      const cols = [
+        { key: "year", label: "學年" },
+        { key: "club", label: "學會／團隊" },
+        { key: "cls", label: "班別" },
+        { key: "no", label: "學號" },
+        { key: "name", label: "中文姓名" }
+      ];
+      if (clubsState.cols.en) cols.push({ key: "enName", label: "英文姓名" });
+      cols.push({ key: "role", label: "崗位" });
+      if (clubsState.cols.roleGroup) cols.push({ key: "roleGroup", label: "職級分類" });
+
+      const head = document.getElementById("clubsHead");
+      head.innerHTML = "<tr>" + cols.map(c => {
+        const arr = clubsState.sortKey === c.key ? (clubsState.sortDir === "asc" ? " ▲" : " ▼") : "";
+        return `<th data-key="${c.key}">${c.label}${arr}</th>`;
+      }).join("") + "</tr>";
+      head.querySelectorAll("th").forEach(th => {
+        th.addEventListener("click", () => {
+          const k = th.dataset.key;
+          if (clubsState.sortKey === k) clubsState.sortDir = clubsState.sortDir === "asc" ? "desc" : "asc";
+          else { clubsState.sortKey = k; clubsState.sortDir = "asc"; }
+          renderClubs();
+        });
+      });
+
+      const rows = CLUBS_DATA.filter(r => {
+        if (clubsState.year !== "ALL" && r.year !== clubsState.year) return false;
+        if (clubsState.club !== "ALL" && r.club !== clubsState.club) return false;
+        if (clubsState.grade !== "ALL" && r.grade !== clubsState.grade) return false;
+        if (clubsState.q) {
+          const hay = `${r.year} ${r.club} ${r.cls} ${r.no} ${r.name} ${r.enName} ${r.role} ${r.roleGroup}`.toLowerCase();
+          if (!hay.includes(clubsState.q)) return false;
+        }
+        return true;
+      });
+      const dir = clubsState.sortDir === "asc" ? 1 : -1;
+      rows.sort((a, b) => {
+        const k = clubsState.sortKey;
+        if (k === "no") return dir * ((parseInt(a.no, 10) || 999) - (parseInt(b.no, 10) || 999));
+        return dir * String(a[k] || "").localeCompare(String(b[k] || ""), "zh-Hant");
+      });
+
+      document.getElementById("clubsCountInfo").textContent = `顯示 ${rows.length} / ${CLUBS_DATA.length} 筆紀錄`;
+      document.getElementById("clubsBody").innerHTML = rows.map(r => {
+        const cells = [
+          `<td class="c nowrap">${r.year}</td>`,
+          `<td class="nowrap"><strong>${r.club}</strong></td>`,
+          `<td class="c">${r.cls || '<span class="muted">—</span>'}</td>`,
+          `<td class="c">${r.no || '<span class="muted">—</span>'}</td>`,
+          `<td class="nowrap"><strong>${r.name}</strong></td>`
+        ];
+        if (clubsState.cols.en) cells.push(`<td class="nowrap">${r.enName || '<span class="muted">—</span>'}</td>`);
+        cells.push(`<td class="nowrap">${r.role}</td>`);
+        if (clubsState.cols.roleGroup) cells.push(`<td class="nowrap"><span class="badge t3">${r.roleGroup}</span></td>`);
         return `<tr>${cells.join("")}</tr>`;
       }).join("");
     }
