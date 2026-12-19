@@ -425,7 +425,7 @@
       <div class="card-header">
         <div>
           <h2 class="card-title">表 2：41 個領袖訓練、學會及校隊團隊參與結構統計表</h2>
-          <div class="card-subtitle">點擊任何欄位標題可排序（不含任何學生姓名或個人資料）</div>
+          <div class="card-subtitle">點擊任何欄位標題可排序（不含任何學生姓名或個人資料；其中校園大使 31 人、中文學會 10 人、音樂學會 8 人、STEAM學會 7 人已依 26-27《學會名單》更新）</div>
         </div>
       </div>
       <div class="table-wrap">
@@ -526,6 +526,7 @@
     };
 
     let DATA = null;
+    let CH_DATA = null;
     const state = {
       selectedGrades: new Set(),
       selectedSex: "ALL", // "ALL" | "0" (F) | "1" (M)
@@ -765,17 +766,34 @@
       // Per org stats
       const orgStats = DATA.orgs.map((o, oi) => {
         const recs = leadRecs.filter(r => r[0] === oi);
-        const fCnt = recs.filter(r => r[3] === 0).length;
-        const mCnt = recs.filter(r => r[3] === 1).length;
-        const byGrade = [0,1,2,3,4,5].map(gi => recs.filter(r => r[2] === gi).length);
+        let fCnt = recs.filter(r => r[3] === 0).length;
+        let mCnt = recs.filter(r => r[3] === 1).length;
+        let byGrade = [0,1,2,3,4,5].map(gi => recs.filter(r => r[2] === gi).length);
+        let total = recs.length;
+        let sexUnknown = false;
         const uids = new Set(recs.map(r => r[4]));
         const alsoEca = [...uids].filter(u => ecaUids.has(u)).length;
+
+        // Overlay 2026-2027 counts from 學會名單 (CH_DATA) when available and sex filter is ALL
+        if (CH_DATA && sexFilter === null) {
+          const y26 = CH_DATA.years.indexOf("2026-2027");
+          const cIdx = CH_DATA.clubs.findIndex(c => c.name === o.name);
+          if (y26 !== -1 && cIdx !== -1) {
+            const chRecs = CH_DATA.records.filter(r => r[0] === y26 && r[1] === cIdx && (r[2] > 5 || gSet.has(r[2])));
+            if (chRecs.length > 0 && (state.selectedGrades.size === 0 || chRecs.some(r => r[2] <= 5))) {
+              total = chRecs.length;
+              byGrade = [0,1,2,3,4,5].map(gi => chRecs.filter(r => r[2] === gi).length);
+              sexUnknown = true;
+            }
+          }
+        }
+
         return {
           name: o.name,
           cat: DATA.orgCats[o.catIdx],
           catIdx: o.catIdx,
-          total: recs.length,
-          fCnt, mCnt,
+          total,
+          fCnt, mCnt, sexUnknown,
           byGrade,
           alsoEca
         };
@@ -1076,14 +1094,16 @@
       const oBody = document.getElementById("orgTableBody");
       oBody.innerHTML = orgRowsSorted.map(o => {
         const [bCls, bTxt] = CAT_BADGE[o.cat] || ["b-lead", o.cat];
-        const fPct = o.total > 0 ? (o.fCnt / o.total * 100).toFixed(1) + "%" : "—";
+        const fPct = (!o.sexUnknown && o.total > 0) ? (o.fCnt / o.total * 100).toFixed(1) + "%" : "—";
+        const fCell = o.sexUnknown ? `<td class="num muted">—</td>` : `<td class="num">${o.fCnt}</td>`;
+        const mCell = o.sexUnknown ? `<td class="num muted">—</td>` : `<td class="num">${o.mCnt}</td>`;
         return `<tr>
           <td><strong>${o.name}</strong></td>
           <td class="center"><span class="badge ${bCls}">${bTxt}</span></td>
           <td class="num"><strong>${o.total}</strong></td>
-          <td class="num">${o.fCnt}</td>
-          <td class="num">${o.mCnt}</td>
-          <td class="num">${fPct}</td>
+          ${fCell}
+          ${mCell}
+          <td class="num ${o.sexUnknown ? "muted" : ""}">${fPct}</td>
           ${o.byGrade.map(v => `<td class="num ${v === 0 ? "muted" : ""}">${v}</td>`).join("")}
           <td class="num" style="color:#7c3aed;font-weight:700;">${o.alsoEca}</td>
         </tr>`;
@@ -1108,7 +1128,6 @@
     loadData();
     loadClubsHistory();
 
-    let CH_DATA = null;
     const chCharts = {};
     async function loadClubsHistory() {
       try {
@@ -1124,6 +1143,7 @@
         });
         ySel.addEventListener("change", renderClubsHistory);
         document.getElementById("chCatFilter").addEventListener("change", renderClubsHistory);
+        render();
         renderClubsHistory();
       } catch (e) {
         console.warn("clubs_history_data load failed:", e);
