@@ -456,9 +456,15 @@
         }
         try {
           const cSnap = await getDoc(doc(db, "eca_staff_2627", "clubs_roster_v1"));
-          CLUBS_DATA = cSnap.exists() ? (cSnap.data().records || []) : [];
+          if (cSnap.exists() && Array.isArray(cSnap.data().records)) {
+            CLUBS_DATA = cSnap.data().records;
+          } else {
+            const cached = localStorage.getItem("clubs_roster_v1_cache");
+            CLUBS_DATA = cached ? (JSON.parse(cached).records || []) : [];
+          }
         } catch (ce) {
-          CLUBS_DATA = [];
+          const cached = localStorage.getItem("clubs_roster_v1_cache");
+          CLUBS_DATA = cached ? (JSON.parse(cached).records || []) : [];
         }
         loginGate.classList.add("hidden");
         mainApp.classList.remove("hidden");
@@ -528,18 +534,23 @@
           try {
             const payload = JSON.parse(await file.text());
             if (!Array.isArray(payload.records)) throw new Error("JSON 格式錯誤（缺少 records 陣列）");
-            await setDoc(doc(db, "eca_staff_2627", "clubs_roster_v1"), payload);
             CLUBS_DATA = payload.records;
+            localStorage.setItem("clubs_roster_v1_cache", JSON.stringify(payload));
             cNameSel.innerHTML = '<option value="ALL">全部學會／團隊</option>';
             [...new Set(CLUBS_DATA.map(r => r.club))].sort((a, b) => a.localeCompare(b, "zh-Hant")).forEach(c => {
               const o = document.createElement("option"); o.value = c; o.textContent = c; cNameSel.appendChild(o);
             });
-            syncClubsToTrajectory();
+            const merged = syncClubsToTrajectory();
             renderClubs();
             renderTraj();
-            alert(`已成功匯入 ${CLUBS_DATA.length} 筆歷屆學會名單至 Firestore，並已即時合併至「中五及中六參與軌跡」！`);
+            try {
+              await setDoc(doc(db, "eca_staff_2627", "clubs_roster_v1"), payload);
+              alert(`已成功匯入 ${CLUBS_DATA.length} 筆歷屆學會名單至 Firestore，並已同步 ${merged} 筆職務至「中五及中六參與軌跡」！`);
+            } catch (fsErr) {
+              alert(`已於本機瀏覽器載入 ${CLUBS_DATA.length} 筆名單並同步 ${merged} 筆職務至軌跡！\n（Firestore 雲端寫入受權限規則限制：${fsErr.message}；如需所有教職員共用，請管理員於 Firebase Console 上傳至 eca_staff_2627/clubs_roster_v1）`);
+            }
           } catch (err) {
-            alert("匯入失敗：" + err.message);
+            alert("檔案讀取失敗：" + err.message);
           } finally {
             e.target.value = "";
           }
