@@ -320,6 +320,55 @@
     @media (max-width: 600px) {
       .kpi-grid { grid-template-columns: 1fr; }
     }
+  
+    details.collapse-card {
+      background: var(--card, #fff);
+      border: 1px solid var(--border, #e2e8f0);
+      border-radius: 14px;
+      padding: 0;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+    details.collapse-card > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 15px 20px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #f8fafc;
+      user-select: none;
+      transition: background 0.15s;
+    }
+    details.collapse-card > summary::-webkit-details-marker { display: none; }
+    details.collapse-card > summary:hover { background: #eff6ff; }
+    details.collapse-card > summary::after {
+      content: "點擊展開 ▾";
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #2563eb;
+      background: #dbeafe;
+      padding: 4px 10px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    details.collapse-card[open] > summary {
+      border-bottom: 1px solid var(--border, #e2e8f0);
+      background: #f1f5f9;
+    }
+    details.collapse-card[open] > summary::after {
+      content: "收合 ▴";
+      color: #475569;
+      background: #e2e8f0;
+    }
+    details.collapse-card > .collapse-body {
+      padding: 18px 20px;
+    }
+
   </style>
 </head>
 <body>
@@ -407,36 +456,16 @@
       </div>
     </section>
 
-    <!-- Charts -->
+    <!-- Primary 2 Charts -->
     <section class="charts-grid">
-      <div class="card col-7">
+      <div class="card col-6">
         <div class="card-header">
           <div>
             <h2 class="card-title" id="catBarTitle">26-27 vs 對照目標：七大活動性質規模對比</h2>
             <div class="card-subtitle">深藍為 26-27 基準學年，其餘色條對應所選對照年份／均值</div>
           </div>
         </div>
-        <div class="chart-box"><canvas id="catCompareChart"></canvas></div>
-      </div>
-
-      <div class="card col-5">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">26-27 七大活動性質佔比結構</h2>
-            <div class="card-subtitle" id="catShareSub">括號內為較主對照年之佔比增減（百分點 pp）</div>
-          </div>
-        </div>
-        <div class="chart-box"><canvas id="catShareChart"></canvas></div>
-      </div>
-
-      <div class="card col-6">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title" id="gradeTitle">26-27 vs 對照目標：各年級（S1–S6）參與對比</h2>
-            <div class="card-subtitle">同時並列比較各年級今年與所選過往年度之分布</div>
-          </div>
-        </div>
-        <div class="chart-box-tall"><canvas id="gradeCompareChart"></canvas></div>
+        <div class="chart-box-tall"><canvas id="catCompareChart"></canvas></div>
       </div>
 
       <div class="card col-6">
@@ -459,14 +488,37 @@
       </div>
     </section>
 
-    <!-- Comparison Table -->
-    <section class="card">
-      <div class="card-header">
-        <div>
-          <h2 class="card-title">2026-2027 各活動多年度對比明細表</h2>
-          <div class="card-subtitle">同時列出所有已選對照目標之數值、增減 (Δ) 及變化 (%)；點擊任一列可檢視該活動歷年走勢</div>
+    <!-- Collapsible Secondary Charts -->
+    <details class="collapse-card">
+      <summary>📊 進階圖表：七大活動性質佔比結構 ＆ 各年級（S1–S6）參與對比</summary>
+      <div class="collapse-body">
+        <div class="charts-grid">
+          <div class="card col-5" style="box-shadow:none;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">26-27 七大活動性質佔比結構</h2>
+                <div class="card-subtitle" id="catShareSub">括號內為較主對照年之佔比增減（百分點 pp）</div>
+              </div>
+            </div>
+            <div class="chart-box"><canvas id="catShareChart"></canvas></div>
+          </div>
+          <div class="card col-7" style="box-shadow:none;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title" id="gradeTitle">26-27 vs 對照目標：各年級（S1–S6）參與對比</h2>
+                <div class="card-subtitle">同時並列比較各年級今年與所選過往年度之分布</div>
+              </div>
+            </div>
+            <div class="chart-box"><canvas id="gradeCompareChart"></canvas></div>
+          </div>
         </div>
       </div>
+    </details>
+
+    <!-- Collapsible Comparison Table -->
+    <details class="collapse-card">
+      <summary>📋 2026–2027 各活動多年度對比明細表（搜尋、篩選及點擊看歷年走勢）</summary>
+      <div class="collapse-body">
       <div class="table-controls">
         <input type="text" id="clubSearch" class="search-input" placeholder="搜尋活動名稱（如：籃球、合唱團、AI）..." />
         <select id="scopeFilter" class="select-input">
@@ -490,7 +542,8 @@
           <tbody id="clubTbody"></tbody>
         </table>
       </div>
-    </section>
+      </div>
+    </details>
 
     <div class="footer-note">
       資料來源：校本課外活動參與記錄（19-20 至 26-27，21-22 為空白檔已略過）｜ 以 26-27 為基準學年 ｜ 僅供校內教育數據分析使用
@@ -1277,6 +1330,17 @@
     }
 
     loadData();
+
+    document.querySelectorAll("details.collapse-card").forEach(det => {
+      det.addEventListener("toggle", () => {
+        if (det.open && typeof Chart !== "undefined") {
+          setTimeout(() => {
+            Object.values(Chart.instances || {}).forEach(ch => ch && ch.resize && ch.resize());
+          }, 30);
+        }
+      });
+    });
+
   </script>
 </body>
 </html>
