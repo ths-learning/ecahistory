@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2022–2027 全方位學習活動歷年得獎記錄</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #2563eb;
+      --accent: #0f766e;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Microsoft JhengHei", "PingFang HK", system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    .topbar {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 58%, #0f766e 100%);
+      color: #fff; padding: 20px 26px 14px; box-shadow: 0 4px 18px rgba(15, 23, 42, 0.16);
+    }
+    .topbar-inner { max-width: 1420px; margin: 0 auto; }
+    .topbar-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
+    .topbar h1 { margin: 0; font-size: 1.5rem; font-weight: 800; letter-spacing: 0.3px; }
+    .topbar p { margin: 4px 0 0; font-size: 0.88rem; color: #dbeafe; }
+    .privacy-badge {
+      background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; white-space: nowrap;
+    }
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.18); }
+    .nav-tab {
+      text-decoration: none; color: #e2e8f0; background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.22); padding: 7px 14px; border-radius: 999px;
+      font-size: 0.85rem; font-weight: 700; transition: all 0.15s;
+    }
+    .nav-tab:hover { background: rgba(255,255,255,0.22); color: #fff; }
+    .nav-tab.active { background: #fff; color: #0f172a; border-color: #fff; }
+    .container { max-width: 1420px; margin: 18px auto 40px; padding: 0 20px; display: flex; flex-direction: column; gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); }
+    .filter-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .input, .select {
+      padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 0.86rem; font-family: inherit; background: #fff;
+    }
+    .input { min-width: 240px; flex: 1; max-width: 380px; }
+    .btn-reset {
+      padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border);
+      background: #f8fafc; cursor: pointer; font-weight: 700; font-size: 0.84rem; font-family: inherit;
+    }
+    .btn-reset:hover { background: #e2e8f0; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .kpi { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 15px 18px; border-left: 5px solid var(--primary); }
+    .kpi.teal { border-left-color: #0f766e; }
+    .kpi.amber { border-left-color: #d97706; }
+    .kpi.purple { border-left-color: #7c3aed; }
+    .kpi-lbl { font-size: 0.82rem; color: var(--muted); font-weight: 700; }
+    .kpi-val { font-size: 1.75rem; font-weight: 800; margin: 4px 0; }
+    .kpi-sub { font-size: 0.79rem; color: var(--muted); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .card-hd { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .card-title { margin: 0; font-size: 1.02rem; font-weight: 800; color: #0f172a; }
+    .card-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .chart-box { position: relative; height: 320px; }
+    .chart-box-tall { position: relative; height: 380px; }
+    .table-wrap { overflow-x: auto; max-height: 62vh; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    thead th {
+      position: sticky; top: 0; background: #1e293b; color: #fff; padding: 10px 10px;
+      text-align: left; font-weight: 700; white-space: nowrap; cursor: pointer; user-select: none; z-index: 2;
+    }
+    thead th:hover { background: #334155; }
+    tbody td { padding: 9px 10px; border-bottom: 1px solid #eef2f7; vertical-align: top; }
+    tbody tr:nth-child(even) { background: #fafbfd; }
+    tbody tr:hover { background: #eff6ff; }
+    .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .c { text-align: center; white-space: nowrap; }
+    .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+    .b-cat { background: #dbeafe; color: #1e40af; }
+    .b-yr { background: #f1f5f9; color: #334155; }
+    .toggle-btn {
+      padding: 5px 11px; border-radius: 8px; border: 1px solid var(--border);
+      background: #f8fafc; font-size: 0.8rem; font-weight: 700; cursor: pointer; font-family: inherit;
+    }
+    .toggle-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .footer { text-align: center; font-size: 0.8rem; color: var(--muted); padding-top: 8px; }
+    @media (max-width: 960px) {
+      .kpi-grid, .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-row">
+        <div>
+          <h1>全方位學習活動歷年得獎記錄（2022–2027）</h1>
+          <p>近五年校外比賽、學界賽事及全方位學習活動獲獎趨勢、範疇與主辦機構統計</p>
+        </div>
+        <div class="privacy-badge">🔒 已去識別化｜不含任何學生姓名</div>
+      </div>
+      <nav class="nav-tabs">
+        <a class="nav-tab" href="./highlights.html">✨ 26-27 重點概覽</a>
+        <a class="nav-tab" href="./index.html">📊 課外活動跨年比較</a>
+        <a class="nav-tab" href="./leaders.html">🏅 領袖訓練及全校統計</a>
+        <a class="nav-tab active" href="./awards.html">🏆 歷年得獎記錄</a>
+        <a class="nav-tab" href="./staff.html">🔒 教職員名單查閱</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div class="filter-row">
+        <select id="fYear" class="select"><option value="ALL">全部學年（2022-23 至 2026-27）</option></select>
+        <select id="fType" class="select">
+          <option value="ALL">全部類型（個人＋團體）</option>
+          <option value="個人獎項">個人獎項</option>
+          <option value="團體獎項">團體獎項</option>
+        </select>
+        <select id="fCat" class="select"><option value="ALL">全部範疇</option></select>
+        <input type="text" id="fSearch" class="input" placeholder="搜尋比賽名稱、主辦機構或獎項..." />
+        <button class="btn-reset" id="btnReset">重設篩選</button>
+      </div>
+    </section>
+
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-hd">
+          <div>
+            <h2 class="card-title">年度獲獎趨勢（個人 vs 團體獎項）</h2>
+            <div class="card-sub">顯示近五年各學年獲獎項數分布（2026-27 為截至 2026 年 12 月累計）</div>
+          </div>
+        </div>
+        <div class="chart-box"><canvas id="yrChart"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <div>
+            <h2 class="card-title">得獎範疇分布</h2>
+            <div class="card-sub">按七大全方位學習範疇統計篩選範圍內之獲獎次數</div>
+          </div>
+        </div>
+        <div class="chart-box"><canvas id="catChart"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <div>
+            <h2 class="card-title" id="orgChartTitle">主要主辦機構獲獎次數排行（Top 12）</h2>
+            <div class="card-sub">統計各主辦機構賽事之累積獲獎次數（已排除「未列明」項目）</div>
+          </div>
+          <button class="toggle-btn" id="btnOrgMore">顯示 Top 25</button>
+        </div>
+        <div class="chart-box-tall"><canvas id="orgChart"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <div>
+            <h2 class="card-title">各學年範疇結構演變</h2>
+            <div class="card-sub">觀察近五年各範疇獎項數量變化</div>
+          </div>
+        </div>
+        <div class="chart-box-tall"><canvas id="catYrChart"></canvas></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-hd">
+        <div>
+          <h2 class="card-title">歷年比賽及獎項彙總表（不含學生資料）</h2>
+          <div class="card-sub" id="tblSub">點擊欄位標題可排序</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead id="tblHead"></thead>
+          <tbody id="tblBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="footer">資料來源：近五年學生獲獎總表（2022-23 至 2026-27，共 1,159 筆已去識別化紀錄）｜更新日期：2026-12-21</div>
+  </main>
+
+  <script>
+    let DATA = null;
+    const state = { year: "ALL", type: "ALL", cat: "ALL", q: "", orgTop: 12, sortKey: "year", sortDir: "desc" };
+    const charts = {};
+
+    async function init() {
+      const resp = await fetch("./awards_data.json?v=20261221", { cache: "no-store" });
+      DATA = await resp.json();
+
+      const fYear = document.getElementById("fYear");
+      DATA.years.forEach(y => {
+        const o = document.createElement("option");
+        o.value = y; o.textContent = y + " 學年";
+        fYear.appendChild(o);
+      });
+      const fCat = document.getElementById("fCat");
+      DATA.categories.forEach(c => {
+        const o = document.createElement("option");
+        o.value = c; o.textContent = c;
+        fCat.appendChild(o);
+      });
+
+      fYear.addEventListener("change", e => { state.year = e.target.value; render(); });
+      document.getElementById("fType").addEventListener("change", e => { state.type = e.target.value; render(); });
+      fCat.addEventListener("change", e => { state.cat = e.target.value; render(); });
+      document.getElementById("fSearch").addEventListener("input", e => { state.q = e.target.value.trim().toLowerCase(); render(); });
+      document.getElementById("btnReset").addEventListener("click", () => {
+        state.year = "ALL"; state.type = "ALL"; state.cat = "ALL"; state.q = "";
+        fYear.value = "ALL"; document.getElementById("fType").value = "ALL"; fCat.value = "ALL";
+        document.getElementById("fSearch").value = "";
+        render();
+      });
+      document.getElementById("btnOrgMore").addEventListener("click", () => {
+        state.orgTop = state.orgTop === 12 ? 25 : 12;
+        document.getElementById("btnOrgMore").textContent = state.orgTop === 12 ? "顯示 Top 25" : "返回 Top 12";
+        document.getElementById("orgChartTitle").textContent = `主要主辦機構獲獎次數排行（Top ${state.orgTop}）`;
+        render();
+      });
+
+      render();
+    }
+
+    function destroyChart(k) {
+      if (charts[k]) { charts[k].destroy(); delete charts[k]; }
+    }
+
+    function render() {
+      const filtered = DATA.records.filter(r => {
+        const yr = DATA.years[r[0]];
+        const typ = DATA.types[r[1]];
+        const cat = DATA.categories[r[2]];
+        if (state.year !== "ALL" && yr !== state.year) return false;
+        if (state.type !== "ALL" && typ !== state.type) return false;
+        if (state.cat !== "ALL" && cat !== state.cat) return false;
+        if (state.q) {
+          const hay = `${yr} ${typ} ${cat} ${DATA.orgs[r[3]]} ${DATA.comps[r[4]]} ${r[5]}`.toLowerCase();
+          if (!hay.includes(state.q)) return false;
+        }
+        return true;
+      });
+
+      const indiv = filtered.filter(r => r[1] === 0).length;
+      const group = filtered.filter(r => r[1] === 1).length;
+      const uniqComps = new Set(filtered.map(r => r[4])).size;
+      const uniqOrgs = new Set(filtered.map(r => r[3]).filter(oi => DATA.orgs[oi] !== "（未列明）")).size;
+
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi"><div class="kpi-lbl">篩選獲獎總次數</div><div class="kpi-val">${filtered.length}</div><div class="kpi-sub">佔五年總數 ${DATA.meta.total} 筆之 ${(filtered.length / DATA.meta.total * 100).toFixed(1)}%</div></div>
+        <div class="kpi teal"><div class="kpi-lbl">個人 / 團體獎項分布</div><div class="kpi-val">${indiv} / ${group}</div><div class="kpi-sub">個人佔 ${filtered.length ? (indiv / filtered.length * 100).toFixed(1) : 0}%｜團體佔 ${filtered.length ? (group / filtered.length * 100).toFixed(1) : 0}%</div></div>
+        <div class="kpi amber"><div class="kpi-lbl">涵蓋比賽項目</div><div class="kpi-val">${uniqComps}</div><div class="kpi-sub">不重複比賽項目數</div></div>
+        <div class="kpi purple"><div class="kpi-lbl">涵蓋主辦機構</div><div class="kpi-val">${uniqOrgs}</div><div class="kpi-sub">已列明之校外／學界主辦機構</div></div>
+      `;
+
+      // 1. Year stacked chart
+      destroyChart("yr");
+      charts.yr = new Chart(document.getElementById("yrChart"), {
+        type: "bar",
+        data: {
+          labels: DATA.years,
+          datasets: [
+            { label: "個人獎項", data: DATA.years.map((_, yi) => filtered.filter(r => r[0] === yi && r[1] === 0).length), backgroundColor: "#2563eb", borderRadius: 4 },
+            { label: "團體獎項", data: DATA.years.map((_, yi) => filtered.filter(r => r[0] === yi && r[1] === 1).length), backgroundColor: "#0f766e", borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } }
+        }
+      });
+
+      // 2. Category horizontal bar
+      const catCounts = DATA.categories.map((c, ci) => ({ c, n: filtered.filter(r => r[2] === ci).length })).sort((a, b) => b.n - a.n);
+      destroyChart("cat");
+      charts.cat = new Chart(document.getElementById("catChart"), {
+        type: "bar",
+        data: {
+          labels: catCounts.map(x => x.c),
+          datasets: [{
+            label: "獲獎次數",
+            data: catCounts.map(x => x.n),
+            backgroundColor: ["#2563eb", "#0f766e", "#7c3aed", "#d97706", "#db2777", "#0891b2", "#64748b"],
+            borderRadius: 5
+          }]
+        },
+        options: {
+          indexAxis: "y", responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+      });
+
+      // 3. Top Orgs
+      const orgMap = new Map();
+      filtered.forEach(r => {
+        const name = DATA.orgs[r[3]];
+        if (name === "（未列明）") return;
+        orgMap.set(name, (orgMap.get(name) || 0) + 1);
+      });
+      const topOrgs = [...orgMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, state.orgTop);
+      destroyChart("org");
+      charts.org = new Chart(document.getElementById("orgChart"), {
+        type: "bar",
+        data: {
+          labels: topOrgs.map(x => x[0].length > 26 ? x[0].slice(0, 26) + "…" : x[0]),
+          datasets: [{ label: "獲獎次數", data: topOrgs.map(x => x[1]), backgroundColor: "#1d4ed8", borderRadius: 4 }]
+        },
+        options: {
+          indexAxis: "y", responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+      });
+
+      // 4. Category by Year
+      const catPalette = ["#2563eb", "#0f766e", "#7c3aed", "#d97706", "#db2777", "#0891b2", "#64748b"];
+      destroyChart("catYr");
+      charts.catYr = new Chart(document.getElementById("catYrChart"), {
+        type: "bar",
+        data: {
+          labels: DATA.years,
+          datasets: DATA.categories.map((c, ci) => ({
+            label: c,
+            data: DATA.years.map((_, yi) => filtered.filter(r => r[0] === yi && r[2] === ci).length),
+            backgroundColor: catPalette[ci % catPalette.length],
+            borderRadius: 3
+          }))
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } }
+        }
+      });
+
+      // 5. Aggregated competition summary table (ZERO PII)
+      const compAgg = new Map();
+      filtered.forEach(r => {
+        const key = `${r[0]}|${r[1]}|${r[2]}|${r[3]}|${r[4]}`;
+        if (!compAgg.has(key)) {
+          compAgg.set(key, {
+            year: DATA.years[r[0]],
+            type: DATA.types[r[1]],
+            cat: DATA.categories[r[2]],
+            org: DATA.orgs[r[3]],
+            comp: DATA.comps[r[4]],
+            count: 0,
+            awards: new Set()
+          });
+        }
+        const g = compAgg.get(key);
+        g.count += 1;
+        if (r[5]) g.awards.add(r[5]);
+      });
+
+      const rows = [...compAgg.values()].map(g => ({
+        year: g.year, type: g.type, cat: g.cat, org: g.org, comp: g.comp, count: g.count,
+        awards: [...g.awards].slice(0, 4).join("；") + (g.awards.size > 4 ? `（等 ${g.awards.size} 項）` : "")
+      }));
+
+      const dir = state.sortDir === "asc" ? 1 : -1;
+      rows.sort((a, b) => {
+        const k = state.sortKey;
+        if (k === "count") return dir * (a.count - b.count);
+        return dir * String(a[k]).localeCompare(String(b[k]), "zh-Hant");
+      });
+
+      const cols = [
+        { key: "year", label: "學年" },
+        { key: "cat", label: "範疇" },
+        { key: "type", label: "類型" },
+        { key: "comp", label: "比賽名稱" },
+        { key: "org", label: "主辦機構" },
+        { key: "count", label: "獲獎項數" },
+        { key: "awards", label: "主要獎項摘要" }
+      ];
+      const thead = document.getElementById("tblHead");
+      thead.innerHTML = "<tr>" + cols.map(c => {
+        const arr = state.sortKey === c.key ? (state.sortDir === "asc" ? " ▲" : " ▼") : "";
+        return `<th data-key="${c.key}">${c.label}${arr}</th>`;
+      }).join("") + "</tr>";
+      thead.querySelectorAll("th").forEach(th => {
+        th.addEventListener("click", () => {
+          const k = th.dataset.key;
+          if (state.sortKey === k) state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+          else { state.sortKey = k; state.sortDir = k === "count" ? "desc" : "asc"; }
+          render();
+        });
+      });
+
+      document.getElementById("tblSub").textContent = `顯示 ${rows.length} 個比賽項目組合（共 ${filtered.length} 次獲獎）｜點擊欄位標題可排序`;
+      document.getElementById("tblBody").innerHTML = rows.map(r => `<tr>
+        <td class="c"><span class="badge b-yr">${r.year}</span></td>
+        <td class="c"><span class="badge b-cat">${r.cat}</span></td>
+        <td class="c">${r.type}</td>
+        <td><strong>${r.comp}</strong></td>
+        <td>${r.org}</td>
+        <td class="num"><strong>${r.count}</strong></td>
+        <td>${r.awards || "—"}</td>
+      </tr>`).join("");
+    }
+
+    init();
+  </script>
+</body>
+</html>
