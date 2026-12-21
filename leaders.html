@@ -246,6 +246,55 @@
     @media (max-width: 600px) {
       .kpi-grid { grid-template-columns: 1fr; }
     }
+  
+    details.collapse-card {
+      background: var(--card, #fff);
+      border: 1px solid var(--border, #e2e8f0);
+      border-radius: 14px;
+      padding: 0;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+    details.collapse-card > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 15px 20px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #f8fafc;
+      user-select: none;
+      transition: background 0.15s;
+    }
+    details.collapse-card > summary::-webkit-details-marker { display: none; }
+    details.collapse-card > summary:hover { background: #eff6ff; }
+    details.collapse-card > summary::after {
+      content: "點擊展開 ▾";
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #2563eb;
+      background: #dbeafe;
+      padding: 4px 10px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    details.collapse-card[open] > summary {
+      border-bottom: 1px solid var(--border, #e2e8f0);
+      background: #f1f5f9;
+    }
+    details.collapse-card[open] > summary::after {
+      content: "收合 ▴";
+      color: #475569;
+      background: #e2e8f0;
+    }
+    details.collapse-card > .collapse-body {
+      padding: 18px 20px;
+    }
+
   </style>
 </head>
 <body>
@@ -340,40 +389,47 @@
         <div class="chart-box"><canvas id="vennDoughnutChart"></canvas></div>
       </div>
 
-      <div class="card col-6">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title" id="orgSexTitle">各領袖團隊規模與男女分布（Top 10）</h2>
-            <div class="card-subtitle">預設顯示前 10 大團隊，可切換檢視其餘團隊或全部</div>
-          </div>
-          <select id="orgSliceSelect" class="select-input">
-            <option value="TOP10">Top 10 最大規模團隊</option>
-            <option value="11_20">第 11–20 位團隊</option>
-            <option value="21_30">第 21–30 位團隊</option>
-            <option value="31_ALL">第 31 位至最後團隊</option>
-            <option value="ALL">顯示全部團隊（展開）</option>
-          </select>
-        </div>
-        <div class="chart-box-tall" id="orgSexBox"><canvas id="orgSexChart"></canvas></div>
-      </div>
+    </section>
 
-      <div class="card col-6">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title" id="orgGradeTitle">各領袖團隊年級構成（Top 10）</h2>
-            <div class="card-subtitle">與左側團隊同步切換，檢視初中與高中梯隊結構</div>
+    <!-- Collapsible Secondary Charts: Org Breakdown -->
+    <details class="collapse-card">
+      <summary>📊 進階圖表：各領袖團隊規模、男女分布及年級構成（Top 10 可切換）</summary>
+      <div class="collapse-body">
+        <div class="charts-grid">
+          <div class="card col-6" style="box-shadow:none;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title" id="orgSexTitle">各領袖團隊規模與男女分布（Top 10）</h2>
+                <div class="card-subtitle">預設顯示前 10 大團隊，可切換檢視其餘團隊或全部</div>
+              </div>
+              <select id="orgSliceSelect" class="select-input">
+                <option value="TOP10">Top 10 最大規模團隊</option>
+                <option value="11_20">第 11–20 位團隊</option>
+                <option value="21_30">第 21–30 位團隊</option>
+                <option value="31_ALL">第 31 位至最後團隊</option>
+                <option value="ALL">顯示全部團隊（展開）</option>
+              </select>
+            </div>
+            <div class="chart-box-tall" id="orgSexBox"><canvas id="orgSexChart"></canvas></div>
+          </div>
+          <div class="card col-6" style="box-shadow:none;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title" id="orgGradeTitle">各領袖團隊年級構成（Top 10）</h2>
+                <div class="card-subtitle">與左側團隊同步切換，檢視初中與高中梯隊結構</div>
+              </div>
+            </div>
+            <div class="chart-box-tall" id="orgGradeBox"><canvas id="orgGradeChart"></canvas></div>
           </div>
         </div>
-        <div class="chart-box-tall" id="orgGradeBox"><canvas id="orgGradeChart"></canvas></div>
       </div>
+    </details>
 
-      <div class="card col-12">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">重複擔任（兼任 ≥2 項職位）層級組合分布</h2>
-            <div class="card-subtitle" id="tierOverlapSub">統計跨層級與同層級兼任多職學生人數（不含個人資料）</div>
-          </div>
-        </div>
+    <!-- Collapsible Tier Overlap -->
+    <details class="collapse-card">
+      <summary>📋 重複擔任（兼任 ≥2 項職位）層級組合分布</summary>
+      <div class="collapse-body">
+        <div class="card-subtitle" id="tierOverlapSub" style="margin-bottom:10px;">統計跨層級與同層級兼任多職學生人數（不含個人資料）</div>
         <div class="table-wrap" style="max-height:360px;">
           <table>
             <thead>
@@ -389,16 +445,12 @@
           </table>
         </div>
       </div>
-    </section>
+    </details>
 
-    <!-- Table 1: Combined Grade Summary -->
-    <section class="card">
-      <div class="card-header">
-        <div>
-          <h2 class="card-title">表 1：各年級「恆常課外活動 ＋ 領袖訓練活動」整合參與統計表</h2>
-          <div class="card-subtitle">呈現各級實際學生人數、雙軌參與人次、雙棲重疊人數與整合後全校覆蓋率</div>
-        </div>
-      </div>
+    <!-- Collapsible Table 1 -->
+    <details class="collapse-card">
+      <summary>📋 表 1：各年級「恆常課外活動 ＋ 領袖訓練活動」整合參與統計表</summary>
+      <div class="collapse-body">
       <div class="table-wrap">
         <table>
           <thead id="gradeTableHead">
@@ -419,16 +471,13 @@
           <tfoot id="gradeTableFoot"></tfoot>
         </table>
       </div>
-    </section>
-
-    <!-- Table 2: Leadership Organizations Summary -->
-    <section class="card">
-      <div class="card-header">
-        <div>
-          <h2 class="card-title">表 2：41 個領袖訓練、學會及校隊團隊參與結構統計表</h2>
-          <div class="card-subtitle">點擊任何欄位標題可排序（不含任何學生姓名或個人資料；其中校園大使 31 人、中文學會 10 人、音樂學會 8 人、STEAM學會 7 人已依 26-27《學會名單》更新）</div>
-        </div>
       </div>
+    </details>
+
+    <!-- Collapsible Table 2 -->
+    <details class="collapse-card">
+      <summary>📋 表 2：41 個領袖訓練、學會及校隊團隊參與結構統計表（可排序）</summary>
+      <div class="collapse-body">
       <div class="table-wrap">
         <table>
           <thead id="orgTableHead">
@@ -452,15 +501,15 @@
           <tfoot id="orgTableFoot"></tfoot>
         </table>
       </div>
-    </section>
+      </div>
+    </details>
 
-    <!-- Table 3: Historical Clubs & Leadership Societies (Anonymized) -->
-    <section class="card" id="clubsHistoryCard">
-      <div class="card-header">
-        <div>
-          <h2 class="card-title">表 3：歷屆學會及領袖團隊幹事統計（2023–2024 至 2026–2027）</h2>
-          <div class="card-subtitle">依《學會名單》（工作表1＋工作表2學生會歷屆名單）整理（已去識別化，不含任何學生姓名、班別或學號）</div>
-        </div>
+    <!-- Collapsible Table 3: Historical Clubs -->
+    <details class="collapse-card" id="clubsHistoryCard">
+      <summary>🏛️ 歷屆學會及領袖團隊幹事統計（2023–2027，共 4 個學年、10 個團隊）</summary>
+      <div class="collapse-body">
+        <div class="card-header" style="margin-bottom:12px;">
+          <div class="card-subtitle">依《學會名單》整理（已去識別化，不含學生姓名）；支援按學年及團隊類別篩選</div>
         <div class="inline-controls">
           <select id="chYearFilter" class="select-sm">
             <option value="ALL">全部學年（4 屆合計）</option>
@@ -509,7 +558,8 @@
           <tfoot id="chTableFoot"></tfoot>
         </table>
       </div>
-    </section>
+      </div>
+    </details>
 
     <div class="footer-note">
       資料來源：2026-2027 恆常課外活動紀錄（579 人次）及 26-27 學生領袖總名單（424 職位人次）｜ 不含任何學生個人資料
@@ -1258,6 +1308,17 @@
         <td class="num">${trg0}</td><td class="num">${trg1}</td><td class="num">${trg2}</td><td class="num">${trg3}</td>
       </tr>`;
     }
+
+    document.querySelectorAll("details.collapse-card").forEach(det => {
+      det.addEventListener("toggle", () => {
+        if (det.open && typeof Chart !== "undefined") {
+          setTimeout(() => {
+            Object.values(Chart.instances || {}).forEach(ch => ch && ch.resize && ch.resize());
+          }, 30);
+        }
+      });
+    });
+
   </script>
 </body>
 </html>
