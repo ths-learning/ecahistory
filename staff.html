@@ -203,6 +203,7 @@
       <a class="nav-tab" href="./highlights.html">✨ 26-27 重點概覽</a>
       <a class="nav-tab" href="./index.html">📊 課外活動跨年比較</a>
       <a class="nav-tab" href="./leaders.html">🏅 領袖訓練及全校統計</a>
+      <a class="nav-tab" href="./awards.html">🏆 歷年得獎記錄</a>
       <a class="nav-tab active" href="./staff.html">🔒 教職員名單查閱</a>
     </nav>
   </header>
@@ -225,6 +226,7 @@
       <button class="tab-btn" id="tabMulti">跨團隊一人多職學生名單（106 人）</button>
       <button class="tab-btn" id="tabTraj">中五及中六參與軌跡（246 人）</button>
       <button class="tab-btn" id="tabClubs">歷屆學會及領袖名單（274 人次）</button>
+      <button class="tab-btn" id="tabAwards">歷年獲獎明細（1,159 筆）</button>
     </div>
 
     <section class="panel" id="panelAll">
@@ -356,6 +358,42 @@
         </table>
       </div>
     </section>
+
+    <section class="panel hidden" id="panelAwards">
+      <div class="toolbar">
+        <input type="text" id="awardsSearch" class="input" placeholder="搜尋學生姓名、班別、比賽、主辦機構或獎項..." />
+        <select id="awardsYearFilter" class="select">
+          <option value="ALL">全部學年</option>
+          <option value="2022-23">2022-23</option>
+          <option value="2023-24">2023-24</option>
+          <option value="2024-25">2024-25</option>
+          <option value="2025-26">2025-26</option>
+          <option value="2026-27">2026-27</option>
+        </select>
+        <select id="awardsTypeFilter" class="select">
+          <option value="ALL">全部類型</option>
+          <option value="個人獎項">個人獎項</option>
+          <option value="團體獎項">團體獎項</option>
+        </select>
+        <select id="awardsCatFilter" class="select"><option value="ALL">全部範疇</option></select>
+        <span class="count-info" id="awardsCountInfo"></span>
+      </div>
+      <div class="col-picker" id="awardsColPicker">
+        <strong>顯示選項：</strong>
+        <label><input type="checkbox" data-col="org" checked /> 主辦機構</label>
+        <label><input type="checkbox" data-col="note" /> 備註</label>
+        <label style="margin-left:auto;cursor:pointer;color:var(--primary);font-weight:700;">
+          📤 匯入／更新獲獎明細 JSON
+          <input type="file" id="awardsImportInput" accept=".json" style="display:none;" />
+        </label>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead id="awardsHead"></thead>
+          <tbody id="awardsBody"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
   <script type="module">
@@ -382,6 +420,12 @@
     let DATA = null;
     let TRAJ_DATA = null;
     let CLUBS_DATA = null;
+    let AWARDS_DATA = null;
+    const awardsState = {
+      q: "", year: "ALL", type: "ALL", cat: "ALL",
+      sortKey: "y", sortDir: "desc",
+      cols: { org: true, note: false }
+    };
     const clubsState = {
       q: "", year: "ALL", club: "ALL", grade: "ALL",
       sortKey: "year", sortDir: "desc",
@@ -466,6 +510,18 @@
           const cached = localStorage.getItem("clubs_roster_v1_cache");
           CLUBS_DATA = cached ? (JSON.parse(cached).records || []) : [];
         }
+        try {
+          const aSnap = await getDoc(doc(db, "eca_staff_2627", "awards_roster_v1"));
+          if (aSnap.exists() && Array.isArray(aSnap.data().records)) {
+            AWARDS_DATA = aSnap.data().records;
+          } else {
+            const cachedA = localStorage.getItem("awards_roster_v1_cache");
+            AWARDS_DATA = cachedA ? (JSON.parse(cachedA).records || []) : [];
+          }
+        } catch (ae) {
+          const cachedA = localStorage.getItem("awards_roster_v1_cache");
+          AWARDS_DATA = cachedA ? (JSON.parse(cachedA).records || []) : [];
+        }
         loginGate.classList.add("hidden");
         mainApp.classList.remove("hidden");
         initAppUI();
@@ -476,8 +532,8 @@
 
     let uiInitialized = false;
     function switchTab(activeId, panelId) {
-      ["tabAll", "tabMulti", "tabTraj", "tabClubs"].forEach(id => document.getElementById(id).classList.toggle("active", id === activeId));
-      ["panelAll", "panelMulti", "panelTraj", "panelClubs"].forEach(id => document.getElementById(id).classList.toggle("hidden", id !== panelId));
+      ["tabAll", "tabMulti", "tabTraj", "tabClubs", "tabAwards"].forEach(id => document.getElementById(id).classList.toggle("active", id === activeId));
+      ["panelAll", "panelMulti", "panelTraj", "panelClubs", "panelAwards"].forEach(id => document.getElementById(id).classList.toggle("hidden", id !== panelId));
     }
     function initAppUI() {
       if (!uiInitialized) {
@@ -486,6 +542,7 @@
         document.getElementById("tabMulti").addEventListener("click", () => switchTab("tabMulti", "panelMulti"));
         document.getElementById("tabTraj").addEventListener("click", () => switchTab("tabTraj", "panelTraj"));
         document.getElementById("tabClubs").addEventListener("click", () => switchTab("tabClubs", "panelClubs"));
+        document.getElementById("tabAwards").addEventListener("click", () => switchTab("tabAwards", "panelAwards"));
         const clsSel = document.getElementById("allClassFilter");
         [...new Set(DATA.allStudents.map(s => s.cls))].forEach(c => {
           const opt = document.createElement("option");
@@ -566,12 +623,50 @@
             alert(`已於頁面即時合併 ${updated} 筆紀錄，但寫入 Firestore 失敗：${err.message}`);
           }
         });
+
+        const aCatSel = document.getElementById("awardsCatFilter");
+        [...new Set((AWARDS_DATA || []).map(r => r.cat).filter(Boolean))].sort((a, b) => a.localeCompare(b, "zh-Hant")).forEach(c => {
+          const o = document.createElement("option"); o.value = c; o.textContent = c; aCatSel.appendChild(o);
+        });
+        document.getElementById("awardsSearch").addEventListener("input", e => { awardsState.q = e.target.value.trim().toLowerCase(); renderAwards(); });
+        document.getElementById("awardsYearFilter").addEventListener("change", e => { awardsState.year = e.target.value; renderAwards(); });
+        document.getElementById("awardsTypeFilter").addEventListener("change", e => { awardsState.type = e.target.value; renderAwards(); });
+        aCatSel.addEventListener("change", e => { awardsState.cat = e.target.value; renderAwards(); });
+        document.querySelectorAll("#awardsColPicker input[type=checkbox]").forEach(cb => {
+          cb.addEventListener("change", () => { awardsState.cols[cb.dataset.col] = cb.checked; renderAwards(); });
+        });
+        document.getElementById("awardsImportInput").addEventListener("change", async (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          try {
+            const payload = JSON.parse(await file.text());
+            if (!Array.isArray(payload.records)) throw new Error("JSON 格式錯誤（缺少 records 陣列）");
+            AWARDS_DATA = payload.records;
+            localStorage.setItem("awards_roster_v1_cache", JSON.stringify(payload));
+            aCatSel.innerHTML = '<option value="ALL">全部範疇</option>';
+            [...new Set(AWARDS_DATA.map(r => r.cat).filter(Boolean))].sort((a, b) => a.localeCompare(b, "zh-Hant")).forEach(c => {
+              const o = document.createElement("option"); o.value = c; o.textContent = c; aCatSel.appendChild(o);
+            });
+            renderAwards();
+            try {
+              await setDoc(doc(db, "eca_staff_2627", "awards_roster_v1"), payload);
+              alert(`已成功匯入 ${AWARDS_DATA.length} 筆近五年獲獎明細至 Firestore！`);
+            } catch (fsErr) {
+              alert(`已於本機瀏覽器載入 ${AWARDS_DATA.length} 筆獲獎明細！（Firestore 雲端寫入受權限規則限制：${fsErr.message}）`);
+            }
+          } catch (err) {
+            alert("檔案讀取失敗：" + err.message);
+          } finally {
+            e.target.value = "";
+          }
+        });
       }
       syncClubsToTrajectory();
       renderAll();
       renderMulti();
       renderTraj();
       renderClubs();
+      renderAwards();
     }
 
     function syncClubsToTrajectory() {
@@ -855,6 +950,63 @@
         if (clubsState.cols.en) cells.push(`<td class="nowrap">${r.enName || '<span class="muted">—</span>'}</td>`);
         cells.push(`<td class="nowrap">${r.role}</td>`);
         if (clubsState.cols.roleGroup) cells.push(`<td class="nowrap"><span class="badge t3">${r.roleGroup}</span></td>`);
+        return `<tr>${cells.join("")}</tr>`;
+      }).join("");
+    }
+
+    function renderAwards() {
+      if (!AWARDS_DATA || AWARDS_DATA.length === 0) {
+        document.getElementById("awardsCountInfo").textContent = "尚未匯入近五年獲獎明細 (awards_roster_v1)";
+        document.getElementById("awardsHead").innerHTML = "";
+        document.getElementById("awardsBody").innerHTML = `<tr><td colspan="7" class="c" style="padding:24px;color:#64748b;">Firestore 尚未匯入 <code>awards_roster_v1</code>，請使用本地 <code>seed_awards.html</code> 或點擊上方「📤 匯入／更新獲獎明細 JSON」選取 <code>awards_roster_v1.json</code>。</td></tr>`;
+        return;
+      }
+      const cols = [
+        { key: "y", label: "學年" },
+        { key: "t", label: "類型" },
+        { key: "s", label: "學生資料" }
+      ];
+      if (awardsState.cols.org) cols.push({ key: "o", label: "主辦機構" });
+      cols.push({ key: "c", label: "比賽名稱" }, { key: "a", label: "獎項名稱" }, { key: "cat", label: "範疇" });
+      if (awardsState.cols.note) cols.push({ key: "n", label: "備註" });
+
+      const head = document.getElementById("awardsHead");
+      head.innerHTML = "<tr>" + cols.map(c => {
+        const arr = awardsState.sortKey === c.key ? (awardsState.sortDir === "asc" ? " ▲" : " ▼") : "";
+        return `<th data-key="${c.key}">${c.label}${arr}</th>`;
+      }).join("") + "</tr>";
+      head.querySelectorAll("th").forEach(th => {
+        th.addEventListener("click", () => {
+          const k = th.dataset.key;
+          if (awardsState.sortKey === k) awardsState.sortDir = awardsState.sortDir === "asc" ? "desc" : "asc";
+          else { awardsState.sortKey = k; awardsState.sortDir = "asc"; }
+          renderAwards();
+        });
+      });
+
+      const rows = AWARDS_DATA.filter(r => {
+        if (awardsState.year !== "ALL" && r.y !== awardsState.year) return false;
+        if (awardsState.type !== "ALL" && r.t !== awardsState.type) return false;
+        if (awardsState.cat !== "ALL" && r.cat !== awardsState.cat) return false;
+        if (awardsState.q) {
+          const hay = `${r.y} ${r.t} ${r.s} ${r.o} ${r.c} ${r.a} ${r.cat}`.toLowerCase();
+          if (!hay.includes(awardsState.q)) return false;
+        }
+        return true;
+      });
+      const dir = awardsState.sortDir === "asc" ? 1 : -1;
+      rows.sort((a, b) => dir * String(a[awardsState.sortKey] || "").localeCompare(String(b[awardsState.sortKey] || ""), "zh-Hant"));
+
+      document.getElementById("awardsCountInfo").textContent = `顯示 ${rows.length} / ${AWARDS_DATA.length} 筆獲獎紀錄`;
+      document.getElementById("awardsBody").innerHTML = rows.map(r => {
+        const cells = [
+          `<td class="c nowrap">${r.y}</td>`,
+          `<td class="c nowrap">${r.t}</td>`,
+          `<td><strong>${r.s || '<span class="muted">—</span>'}</strong></td>`
+        ];
+        if (awardsState.cols.org) cells.push(`<td>${r.o || '<span class="muted">—</span>'}</td>`);
+        cells.push(`<td>${r.c}</td>`, `<td>${r.a || '<span class="muted">—</span>'}</td>`, `<td class="c nowrap"><span class="badge t3">${r.cat}</span></td>`);
+        if (awardsState.cols.note) cells.push(`<td>${r.n || '<span class="muted">—</span>'}</td>`);
         return `<tr>${cells.join("")}</tr>`;
       }).join("");
     }
