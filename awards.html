@@ -142,32 +142,19 @@
       <div class="card">
         <div class="card-hd">
           <div>
-            <h2 class="card-title">得獎範疇分布</h2>
-            <div class="card-sub">按七大全方位學習範疇統計篩選範圍內之獲獎次數</div>
+            <h2 class="card-title" id="pieChartTitle">各學年範疇結構分布（圓形圖）</h2>
+            <div class="card-sub">可逐年切換檢視七大全方位學習範疇佔比</div>
           </div>
+          <select id="pieYearSel" class="select" style="padding:5px 10px;font-size:0.82rem;">
+            <option value="2025-26">2025-26 學年</option>
+            <option value="2026-27">2026-27 學年</option>
+            <option value="2024-25">2024-25 學年</option>
+            <option value="2023-24">2023-24 學年</option>
+            <option value="2022-23">2022-23 學年</option>
+            <option value="ALL">全部五年合計</option>
+          </select>
         </div>
-        <div class="chart-box"><canvas id="catChart"></canvas></div>
-      </div>
-
-      <div class="card">
-        <div class="card-hd">
-          <div>
-            <h2 class="card-title" id="orgChartTitle">主要主辦機構獲獎次數排行（Top 12）</h2>
-            <div class="card-sub">統計各主辦機構賽事之累積獲獎次數（已排除「未列明」項目）</div>
-          </div>
-          <button class="toggle-btn" id="btnOrgMore">顯示 Top 25</button>
-        </div>
-        <div class="chart-box-tall"><canvas id="orgChart"></canvas></div>
-      </div>
-
-      <div class="card">
-        <div class="card-hd">
-          <div>
-            <h2 class="card-title">各學年範疇結構演變</h2>
-            <div class="card-sub">觀察近五年各範疇獎項數量變化</div>
-          </div>
-        </div>
-        <div class="chart-box-tall"><canvas id="catYrChart"></canvas></div>
+        <div class="chart-box"><canvas id="catPieChart"></canvas></div>
       </div>
     </section>
 
@@ -191,7 +178,7 @@
 
   <script>
     let DATA = null;
-    const state = { year: "ALL", type: "ALL", cat: "ALL", q: "", orgTop: 12, sortKey: "year", sortDir: "desc" };
+    const state = { year: "ALL", type: "ALL", cat: "ALL", q: "", pieYear: "2025-26", sortKey: "year", sortDir: "desc" };
     const charts = {};
 
     async function init() {
@@ -221,10 +208,8 @@
         document.getElementById("fSearch").value = "";
         render();
       });
-      document.getElementById("btnOrgMore").addEventListener("click", () => {
-        state.orgTop = state.orgTop === 12 ? 25 : 12;
-        document.getElementById("btnOrgMore").textContent = state.orgTop === 12 ? "顯示 Top 25" : "返回 Top 12";
-        document.getElementById("orgChartTitle").textContent = `主要主辦機構獲獎次數排行（Top ${state.orgTop}）`;
+      document.getElementById("pieYearSel").addEventListener("change", e => {
+        state.pieYear = e.target.value;
         render();
       });
 
@@ -279,66 +264,44 @@
         }
       });
 
-      // 2. Category horizontal bar
-      const catCounts = DATA.categories.map((c, ci) => ({ c, n: filtered.filter(r => r[2] === ci).length })).sort((a, b) => b.n - a.n);
-      destroyChart("cat");
-      charts.cat = new Chart(document.getElementById("catChart"), {
-        type: "bar",
+      // 2. Category Pie Chart (per-year selectable)
+      const activePieYr = state.year !== "ALL" ? state.year : state.pieYear;
+      if (state.year !== "ALL") document.getElementById("pieYearSel").value = state.year;
+      const piePool = activePieYr === "ALL" ? filtered : DATA.records.filter(r => {
+        const yr = DATA.years[r[0]];
+        const typ = DATA.types[r[1]];
+        const cat = DATA.categories[r[2]];
+        if (yr !== activePieYr) return false;
+        if (state.type !== "ALL" && typ !== state.type) return false;
+        if (state.cat !== "ALL" && cat !== state.cat) return false;
+        if (state.q && !`${yr} ${typ} ${cat} ${DATA.orgs[r[3]]} ${DATA.comps[r[4]]} ${r[5]}`.toLowerCase().includes(state.q)) return false;
+        return true;
+      });
+      const pieCounts = DATA.categories.map((c, ci) => ({ c, n: piePool.filter(r => r[2] === ci).length })).filter(x => x.n > 0).sort((a, b) => b.n - a.n);
+      const pieTot = pieCounts.reduce((s, x) => s + x.n, 0) || 1;
+      document.getElementById("pieChartTitle").textContent = `範疇結構分布（${activePieYr === "ALL" ? "全部五年" : activePieYr}｜共 ${piePool.length} 筆）`;
+      destroyChart("catPie");
+      charts.catPie = new Chart(document.getElementById("catPieChart"), {
+        type: "doughnut",
         data: {
-          labels: catCounts.map(x => x.c),
+          labels: pieCounts.map(x => `${x.c} (${(x.n / pieTot * 100).toFixed(1)}%)`),
           datasets: [{
-            label: "獲獎次數",
-            data: catCounts.map(x => x.n),
+            data: pieCounts.map(x => x.n),
             backgroundColor: ["#2563eb", "#0f766e", "#7c3aed", "#d97706", "#db2777", "#0891b2", "#64748b"],
-            borderRadius: 5
+            borderWidth: 2,
+            borderColor: "#ffffff"
           }]
         },
         options: {
-          indexAxis: "y", responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
-        }
-      });
-
-      // 3. Top Orgs
-      const orgMap = new Map();
-      filtered.forEach(r => {
-        const name = DATA.orgs[r[3]];
-        if (name === "（未列明）") return;
-        orgMap.set(name, (orgMap.get(name) || 0) + 1);
-      });
-      const topOrgs = [...orgMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, state.orgTop);
-      destroyChart("org");
-      charts.org = new Chart(document.getElementById("orgChart"), {
-        type: "bar",
-        data: {
-          labels: topOrgs.map(x => x[0].length > 26 ? x[0].slice(0, 26) + "…" : x[0]),
-          datasets: [{ label: "獲獎次數", data: topOrgs.map(x => x[1]), backgroundColor: "#1d4ed8", borderRadius: 4 }]
-        },
-        options: {
-          indexAxis: "y", responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
-        }
-      });
-
-      // 4. Category by Year
-      const catPalette = ["#2563eb", "#0f766e", "#7c3aed", "#d97706", "#db2777", "#0891b2", "#64748b"];
-      destroyChart("catYr");
-      charts.catYr = new Chart(document.getElementById("catYrChart"), {
-        type: "bar",
-        data: {
-          labels: DATA.years,
-          datasets: DATA.categories.map((c, ci) => ({
-            label: c,
-            data: DATA.years.map((_, yi) => filtered.filter(r => r[0] === yi && r[2] === ci).length),
-            backgroundColor: catPalette[ci % catPalette.length],
-            borderRadius: 3
-          }))
-        },
-        options: {
           responsive: true, maintainAspectRatio: false,
-          scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } }
+          plugins: {
+            legend: { position: "right" },
+            tooltip: {
+              callbacks: {
+                label: ctx => `${ctx.label}: ${ctx.raw} 項`
+              }
+            }
+          }
         }
       });
 
